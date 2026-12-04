@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Events\Panel\Members;
+
+use App\Models\User;
+use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
+
+class MemberCreatedEvent
+{
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+
+    public function __construct(
+        public readonly User $user,
+        public readonly User $causer,
+        public readonly bool $emailVerified,
+        /** @var array<string, mixed> Doğrulanmış istek; modül alanları `extensions` içinde. */
+        public readonly array $input = [],
+    ) {}
+}

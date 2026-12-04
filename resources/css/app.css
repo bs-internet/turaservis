@@ -1,0 +1,284 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+/* Modül ön yüzleri host'a kopyalanmaz; Tailwind class'larını görebilmesi için
+   paketlerin kaynağı da taranır. */
+@source '../../vendor/bsinternet/turaservis-*/resources/js/**/*.tsx';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Tura Servis görsel dili
+ * ------------------------
+ * Ana renk lacivert-mavi #013B6B (2026-12-03 deneme): kenar menünün zemini ve ana eylem
+ * rengi; içerik beyaz zeminde, kartlar ince kenarlıkla ayrılır, metin koyu
+ * lacivert. Mobil önce: dokunmatik ekranda düğme/alanlar en az 44px, alt çubukta sekmeler.
+ */
+@theme {
+    --font-sans:
+        'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+
+    /* Tek yarıçap: kart, tablo, düğme ve alan aynı köşeyi kullanır
+       (Yetkiler ekranındaki tablo kutuları ölçü). */
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: var(--radius);
+    --radius-lg: var(--radius);
+    --radius-xl: var(--radius);
+
+    /* Kalın yazılar hafif: semibold 500, bold 600. */
+    --font-weight-semibold: 500;
+    --font-weight-bold: 600;
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-ink: var(--ink);
+    --shadow-card: var(--card-shadow);
+    --color-head: var(--head);
+    --color-head-foreground: var(--head-foreground);
+    --color-brand: var(--brand);
+    --color-brand-soft: var(--brand-soft);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+    /* Marka */
+    --brand: #013b6b;
+    --brand-soft: #e6eef6;
+    --ink: #0b1730;
+
+    --background: #ffffff;
+    --foreground: #0d1830;
+    --card: #ffffff;
+    --card-foreground: #0d1830;
+    --popover: #ffffff;
+    --popover-foreground: #0d1830;
+    --primary: #013b6b;
+    --primary-foreground: #ffffff;
+    --secondary: #f0f3f8;
+    --secondary-foreground: #0d1830;
+    --muted: #f4f6fa;
+    --muted-foreground: #4b5673;
+    --accent: #eaf1f8;
+    --accent-foreground: #013b6b;
+    --destructive: #d92d20;
+    --destructive-foreground: #d92d20;
+    --border: #e2e7ef;
+    --input: #cfd7e3;
+    --ring: #013b6b;
+    --chart-1: #013b6b;
+    --chart-2: #0b1730;
+    --chart-3: #5b8dff;
+    --chart-4: #e8a317;
+    --chart-5: #0f9d6b;
+    --radius: 0.625rem;
+
+    /* Kartlar yalnız ince kenar çizgisiyle ayrılır (gölge yok: sakin görünüm). */
+    --card-shadow: none;
+
+    /* Kart ve tablo başlıkları, sayfa başlık bandı: beyaz, altında ince çizgi.
+       Mavi yalnız kenar menüde, ana düğmede ve etkin işarette. */
+    --head: #ffffff;
+    --head-foreground: #0d1830;
+
+    /* Kenar menü logo mavisi; etkin öğe beyaz zeminde mavi yazı. */
+    --sidebar: #013b6b;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #ffffff;
+    --sidebar-primary-foreground: #013b6b;
+    --sidebar-accent: #0b4a80;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #1a5a91;
+    --sidebar-ring: #ffffff;
+}
+
+.dark {
+    --brand: #4f8fc7;
+    --brand-soft: #12244a;
+    --ink: #e7ecf5;
+
+    --background: #0a1224;
+    --foreground: #e7ecf5;
+    --card: #0f1a31;
+    --card-foreground: #e7ecf5;
+    --popover: #0f1c37;
+    --popover-foreground: #e7ecf5;
+    --primary: #4f8fc7;
+    --primary-foreground: #ffffff;
+    --secondary: #16243f;
+    --secondary-foreground: #e7ecf5;
+    --muted: #121f3a;
+    --muted-foreground: #93a0b8;
+    --accent: #142a55;
+    --accent-foreground: #d6e3ff;
+    --destructive: #b42318;
+    --destructive-foreground: #f97066;
+    --border: #1d2b48;
+    --input: #273859;
+    --ring: #4f8fc7;
+    --chart-1: #4f8fc7;
+    --chart-2: #93a0b8;
+    --chart-3: #8fb2ff;
+    --chart-4: #f2b84b;
+    --chart-5: #34c38f;
+
+    --card-shadow: none;
+    --head: #0f1a31;
+    --head-foreground: #e7ecf5;
+
+    --sidebar: #012c50;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #ffffff;
+    --sidebar-primary-foreground: #012c50;
+    --sidebar-accent: #0b3e6a;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #1a4e7d;
+    --sidebar-ring: #ffffff;
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Tıklanan her şeyde el imleci: düğmeler, sekmeler, menü öğeleri. */
+    button:not(:disabled),
+    [role='tab']:not([aria-disabled='true']),
+    [role='button']:not([aria-disabled='true']),
+    [role='menuitem'],
+    [role='option'],
+    summary,
+    label[for] {
+        cursor: pointer;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+        font-feature-settings: 'ss01', 'cv11';
+    }
+
+    /* Kayıt numaraları, tutarlar, telefonlar alt alta hizalansın. */
+    .tabular-nums,
+    td,
+    time {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+/* Alt çubuk iPhone ev çizgisinin üstünde kalsın. */
+@utility pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+/*
+ * Dokunmatik ekranlarda (telefon/tablet) düğme ve alanlar parmakla rahat
+ * vurulabilsin: en az 44px. Katmansız kural olduğu için yardımcı sınıfları ezer.
+ */
+@media (pointer: coarse) {
+    [data-slot='button']:not([data-size^='icon']):not([data-size='sm']),
+    [data-slot='input'],
+    [data-slot='select-trigger'] {
+        min-height: 2.75rem;
+    }
+
+    [data-slot='button'][data-size^='icon'] {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+}
+
+/* Kartlar ince kenar çizgisiyle ayrılır (gölge token'la kapalı). */
+.border.bg-card,
+[data-slot='card'] {
+    box-shadow: var(--card-shadow);
+}
+
+/* Tablo başlığı kart başlığıyla aynı zeminde; sütun adları ikincil renkte. */
+[data-slot='table-header'] {
+    background: var(--head);
+}
+
+[data-slot='table-head'] {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+@theme inline {
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* Form alanlarında odakta mavi hare / mavi kenar yok: yalnız kenar biraz
+   koyulaşır (gri). Katmansız kural Tailwind'in odak sınıflarını ezer. */
+[data-slot='input']:focus-visible,
+[data-slot='textarea']:focus-visible,
+[data-slot='select-trigger']:focus-visible,
+[data-slot='search-select']:focus-visible,
+[data-slot='input-group']:has([data-slot='input-group-control']:focus-visible) {
+    --tw-ring-shadow: 0 0 #0000;
+    box-shadow: none;
+    border-color: var(--input-focus);
+}
+
+:root {
+    --input-focus: #98a3b6;
+}
+
+.dark {
+    --input-focus: #4a5d80;
+}

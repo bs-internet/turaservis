@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Events\App\Profile;
+
+use App\Models\User;
+use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
+
+class ProfileUpdatedEvent
+{
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+
+    public function __construct(
+        public readonly User $updatedBy,
+        public readonly bool $emailChanged = false,
+        // E-posta değiştiyse eski adres: değişiklik uyarısı oraya gider.
+        public readonly ?string $previousEmail = null,
+        /** @var list<string> Değişen alanlar; kişisel veri olduğu için değer yazılmaz (AttributeChanges::fields). */
+        public readonly array $fields = [],
+    ) {}
+}
