@@ -12,6 +12,7 @@ use App\Http\Controllers\Panel\Members\CustomerContactsController;
 use App\Http\Controllers\Panel\Members\CustomerStatementController;
 use App\Http\Controllers\Panel\Members\MembersController;
 use App\Http\Controllers\Panel\OverviewController;
+use App\Http\Controllers\Panel\Profile\ApiTokensController;
 use App\Http\Controllers\Panel\Profile\NotificationsController;
 use App\Http\Controllers\Panel\Profile\PreferencesController;
 use App\Http\Controllers\Panel\Profile\ProfileController;
@@ -371,6 +372,13 @@ Route::middleware(['auth', 'verified', 'user_type:admin', 'active_user', 'write_
         Route::controller(SessionsController::class)->group(function () {
             Route::get('sessions', 'index')->name('sessions');
             Route::delete('sessions/{session}', 'destroy')->name('sessions.destroy');
+        });
+
+        // REST API ve MCP anahtarları.
+        Route::controller(ApiTokensController::class)->prefix('api-tokens')->group(function () {
+            Route::get('/', 'index')->name('api-tokens');
+            Route::post('/', 'store')->middleware('throttle:10,1')->name('api-tokens.store');
+            Route::delete('/{token}', 'destroy')->name('api-tokens.destroy');
         });
 
         Route::controller(PreferencesController::class)->prefix('appearance')->name('appearance.')->group(function () {

@@ -318,6 +318,14 @@ final class ModuleServiceProvider extends ServiceProvider
         ]);
 
         $this->registerProfileMenu($menu, 'panel', 'settings');
+
+        // REST API ve MCP anahtarları yalnız panel kullanıcılarında.
+        $menu->child('panel', 'panel.profile', [
+            'key' => 'panel.profile.api-tokens',
+            'title' => 'API Anahtarları',
+            'href' => route('panel.profile.api-tokens'),
+            'order' => 45,
+        ]);
     }
 
     public function registerAppMenu(MenuRegistry $menu): void

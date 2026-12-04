@@ -147,4 +147,17 @@ return [
     |
     */
     'queue_via_scheduler' => filter_var(env('TURASERVIS_QUEUE_VIA_SCHEDULER', true), FILTER_VALIDATE_BOOL),
+
+    /*
+    |--------------------------------------------------------------------------
+    | API ve MCP
+    |--------------------------------------------------------------------------
+    |
+    | REST API (/api/v1) ve MCP sunucusu (/mcp) aynı API anahtarlarıyla çalışır
+    | (Profil → API Anahtarları). `api_enabled` false ise ikisi de 404 döner.
+    | `api_rate_limit`: anahtar başına dakikadaki istek sayısı.
+    |
+    */
+    'api_enabled' => filter_var(env('TURASERVIS_API_ENABLED', true), FILTER_VALIDATE_BOOL),
+    'api_rate_limit' => (int) env('TURASERVIS_API_RATE_LIMIT', 120),
 ];

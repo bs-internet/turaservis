@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\Api\AuthorizeApiRequest;
+use App\Http\Middleware\Api\PrepareApiRequest;
 use App\Http\Middleware\BindCurrentAccount;
 use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureInstalled;
@@ -50,6 +52,13 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 ->name('panel.')
                 ->group(base_path('routes/panel.php'));
 
+            // REST API: yalnız API anahtarıyla (Bearer). Yetki panelle aynı izinler
+            // (api.{x} rotası panel.{x} iznini ister); bkz. AuthorizeApiRequest.
+            Route::middleware(['api', 'api_prepare', 'auth:sanctum', 'throttle:api', 'api_authorize', 'write_access', 'record_scope'])
+                ->prefix('api/v1')
+                ->name('api.')
+                ->group(base_path('routes/api.php'));
+
             Route::middleware('web')
                 ->prefix('app')
                 ->name('app.')
@@ -71,6 +80,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'route_permission' => EnsureRoutePermission::class,
             'record_scope' => EnsureRecordInScope::class,
             'noindex' => NoIndex::class,
+            'api_prepare' => PrepareApiRequest::class,
+            'api_authorize' => AuthorizeApiRequest::class,
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
@@ -119,6 +130,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // API ve MCP hataları her zaman JSON (anahtar eksikse 401, yetki yoksa 403, doğrulama 422).
+        $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => $request->is('api/*', 'mcp') || $request->expectsJson());
+
         // Raporlanan hata günlüğe yazılır; canlıda işletme sahibine ayrıca bildirilir (ErrorAlerts).
         $exceptions->report(fn (Throwable $e) => ErrorAlerts::capture($e));
 

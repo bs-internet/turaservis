@@ -51,7 +51,8 @@ final class FriendlyErrors
 
     private static function passThrough(int $status, Request $request): bool
     {
-        if ($request->wantsJson() && ! $request->header('X-Inertia')) {
+        // API / MCP istemcisi ve JSON isteyen istek ham hata yanıtını alır.
+        if ($request->is('api/*', 'mcp') || ($request->wantsJson() && ! $request->header('X-Inertia'))) {
             return true;
         }
 

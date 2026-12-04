@@ -59,6 +59,8 @@ const EVENT_LABELS: Record<string, string> = {
     email_verification_requested: 'E-posta Doğrulaması İstendi',
     verified: 'Doğrulandı',
     session_revoked: 'Oturum Kapatıldı',
+    api_token_created: 'API Anahtarı Oluşturuldu',
+    api_token_revoked: 'API Anahtarı Silindi',
     new_device_login: 'Yeni Cihaz Girişi',
     media_directory_assigned: 'Medya Dizini Atandı',
 };
@@ -69,6 +71,7 @@ const DESTRUCTIVE_EVENTS = new Set([
     'deactivated',
     'role_revoked',
     'session_revoked',
+    'api_token_revoked',
 ]);
 
 const POSITIVE_EVENTS = new Set([

@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use Yadahan\AuthenticationLog\AuthenticationLogable;
 
@@ -30,7 +31,7 @@ use Yadahan\AuthenticationLog\AuthenticationLogable;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use AuthenticationLogable, HasFactory, HasRoles, HasUuids, NormalizesPhoneNumbers, Notifiable, SoftDeletes, TwoFactorAuthenticatable;
+    use AuthenticationLogable, HasApiTokens, HasFactory, HasRoles, HasUuids, NormalizesPhoneNumbers, Notifiable, SoftDeletes, TwoFactorAuthenticatable;
 
     /**
      * Get the attributes that should be cast.

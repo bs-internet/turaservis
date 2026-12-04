@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Models\PersonalAccessToken;
 use App\Support\Install\EnvironmentFile;
 use App\Support\Install\InstallKey;
 use App\Support\Install\InstallState;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\Sanctum;
 use Throwable;
 
 class AppServiceProvider extends ServiceProvider
@@ -45,6 +47,14 @@ class AppServiceProvider extends ServiceProvider
         $this->configureAuthorization();
         $this->configureUserPreferences();
         $this->prepareForInstallation();
+
+        // API anahtarları UUID'li kendi modelimizde.
+        Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+
+        // API ve MCP: anahtar başına dakikada 120 istek (MCP aracı içeride API'yi
+        // çağırdığı için bir araç çağrısı iki istek sayılır).
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute((int) config('turaservis.api_rate_limit', 120))
+            ->by((string) ($request->user()?->currentAccessToken()?->getKey() ?? $request->ip())));
 
         // Takip şifresi denemesi: kayıt + IP başına dakikada 5.
         RateLimiter::for('tracking-unlock', fn (Request $request) => Limit::perMinute(5)

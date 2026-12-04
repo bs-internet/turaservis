@@ -35,6 +35,14 @@ hesabından izler.
 - Genel arama (Ctrl+K), servis panosu, değişiklik izi
 - Gece veritabanı yedeği; isteğe bağlı olarak şifreli zip halinde e-postayla
 
+**API ve MCP**
+- Panelde yapılan her iş REST API ile de yapılır (`/api/v1`): servis akışı, müşteriler,
+  cihazlar, tanımlar, ayarlar, kullanıcılar ve görevler
+- MCP sunucusu (`/mcp`): Claude gibi yapay zekâ asistanları aynı işlemleri araç olarak kullanır
+- Anahtarlar **Profil → API Anahtarları**'ndan oluşturulur (yalnız okuma ya da okuma ve yazma,
+  süreli ya da süresiz). Anahtar, sahibinin görevindeki izinlerle çalışır.
+- Ayrıntı ve uç nokta listesi: [docs/api.md](docs/api.md)
+
 ## Eklentiler
 
 Çekirdek tamamen ücretsizdir ve tek kişinin çalıştığı bir servisin bütün işini yürütür.
@@ -123,6 +131,10 @@ TRUSTED_PROXIES=cloudflare
 **İçerik güvenlik politikası (CSP).** Sayfalar yalnız sistemin kendi betiklerinin
 çalışmasına izin veren bir CSP başlığıyla gelir (`TURASERVIS_CSP=enforce`). Bir sorun
 görürseniz `report` kipine alıp ihlalleri `storage/logs` günlüğünde inceleyebilirsiniz.
+
+**API ve MCP.** Varsayılan olarak açıktır. Anahtar başına dakikada 120 istek
+yapılabilir (`TURASERVIS_API_RATE_LIMIT`). Hiç kullanılmayacaksa
+`TURASERVIS_API_ENABLED=false` ile kapatılır; o zaman `/api/v1` ve `/mcp` 404 döner.
 
 ## Güncelleme
 

@@ -17,4 +17,5 @@ before making changes.
 - Shared/backend-reflecting TS types belong in `@/types`; page `Props` stay inline.
 - Turkish (`tr`) is the primary locale; keep `lang/en` in sync.
 - Unused-but-ready scaffolding (full shadcn set, permission hooks, enum helpers, alternative layouts, `media-gallery`) is deliberate — don't delete it as "dead code".
+- API-first: every panel operation has a REST API route (`routes/api.php`, same name with `api.` prefix → same `panel.*` permission) and an MCP tool (`App\Mcp\ToolCatalog`). New panel feature → add both; tests fail if an API route lacks a tool. See [REST API & MCP](AGENTS.md#rest-api--mcp-api-first).
 - Extend via the **module system** (Hook + Registry), not by hardcoding the sidebar: contribute menu/permissions/routes through the `{area}.menu.register` / `{area}.permissions.register` / `{area}.routes.register` hooks. See the [Module system](AGENTS.md#module-system-extensibility) section in AGENTS.md.

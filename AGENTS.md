@@ -149,6 +149,7 @@ The `publish` map is reversed on uninstall (DRY); a module that needs different 
 - **Routes** — the core fires `hooks()->do('{area}.routes.register')` *inside* the middleware group; a module registers its routes there and inherits the stack + name prefix. Per the `route_permission` convention (route name = permission name) a module's panel routes are Super-Admin-only until their matching permission is curated.
 - **Permissions** — modules register permissions in `PermissionRegistry` with a `source` (the module key, e.g. `$permissions->addMany('panel', [...], source: 'ekip')`). They surface in **"Rotalardan Keşfet"** on `composer require` (no install needed); `turaservis:install` also seeds them by `forSource('ekip')` **without assigning to any role** (role distribution stays an admin decision; Super Admin passes via `Gate::before`).
 - **Menu** — same `MenuRegistry` as core; the `navigation` prop is **in addition** to the `auth` / `branding` / `flash` contract — never alter those.
+- **API routes / MCP tools** — `hooks()->do('api.routes.register')` fires at the end of `routes/api.php` (inherits the API stack and `api.` prefix; route `api.{x}` needs permission `panel.{x}`); add matching MCP tools via the `mcp.tools` filter (`App\Mcp\ApiTool`). See [REST API & MCP](#rest-api--mcp-api-first).
 - **Public routes** — `hooks()->do('web.routes.register')` fires at the end of `routes/web.php` (only the `web` middleware; the module adds `signed` / `throttle` itself), e.g. approving a quote from the tracking page.
 
 #### Screen extension points (core never names a module)
@@ -190,6 +191,18 @@ Modules carry no design system of their own: they import the core's components v
 #### Deferred by design
 
 The admin **"Modules"** screen (runtime enable/disable) and **user sidebar ordering** (drag-and-drop) are intentionally not built yet; `module.json` and the order-aware registry are ready data sources for them. When adding a *core* panel feature, prefer registering its menu entry in `ModuleServiceProvider` (so it stays permission-gated and consistent).
+
+### REST API & MCP (API-first)
+
+Every panel operation is also exposed as a REST API (`routes/api.php`, prefix `/api/v1`, name prefix `api.`) and as MCP tools (`routes/ai.php`, `/mcp`, `App\Mcp\Servers\TuraServisServer`). Full reference: [docs/api.md](docs/api.md).
+
+- **Auth:** Sanctum personal access tokens only (Bearer; `config/sanctum.php` has no session guard). Tokens are created by panel users in **Profil → API Anahtarları** (`ApiTokensController`, abilities `read` / `read`+`write`, optional expiry); only `user_type:admin` users with a login-capable status may use them. Model: `App\Models\PersonalAccessToken` (UUID).
+- **Authorization = panel permissions.** `AuthorizeApiRequest` maps the API route name `api.{x}` to the panel permission `panel.{x}` (`App\Support\Api\ApiPermission`), so API route names mirror panel route names exactly (panel `create` form pages become `GET …/options` named `….create`). `me`, `dashboard`, `search`, `profile.*` are exempt. Writing methods need the `write` ability. It also puts the token user on the `web` guard (Spatie reads the default guard). `record_scope` and `write_access` apply as in the panel.
+- **Controllers** live in `app/Http/Controllers/Api/*`, extend `ApiController` (`data()` / `done()` / `paginated()`), and reuse the panel's services, FormRequests and Resources — no business logic in API controllers. Guard exceptions render JSON 422 for API requests (`RendersAsWarning`). Amounts are kuruş.
+- **Not in the API on purpose:** system update, module enable/disable, backup settings, own e-mail / password / sessions / 2FA, token creation.
+- **MCP = API.** Each tool is an `App\Mcp\ApiTool` bound to an API route name; `ApiDispatcher` makes an internal request to that route with the same Bearer key, so validation, rules, permissions and events are identical. `ToolCatalog` lists every API route except the four file endpoints (`EXCLUDED_ROUTES`); a test fails if an API route has no tool. Tools are listed only when the user has the permission (and writing tools only for `write` keys).
+- **New panel feature → add its API route (same name, `api.` prefix) and an `ApiTool`.** Modules use `hooks()->do('api.routes.register')` for routes and the `mcp.tools` filter for tools.
+- `.env`: `TURASERVIS_API_ENABLED` (false → `/api/v1` and `/mcp` 404), `TURASERVIS_API_RATE_LIMIT` (per key per minute, default 120).
 
 ### Branding
 

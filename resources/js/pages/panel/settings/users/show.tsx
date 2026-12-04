@@ -101,6 +101,10 @@ function eventLabel(event: string | null): string {
             return 'Silindi';
         case 'session_revoked':
             return 'Oturum kapatıldı';
+        case 'api_token_created':
+            return 'API anahtarı oluşturuldu';
+        case 'api_token_revoked':
+            return 'API anahtarı silindi';
         default:
             return event ?? 'Kayıt';
     }

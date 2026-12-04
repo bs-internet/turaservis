@@ -18,7 +18,8 @@ const KINDS: { name: Kind; label: string; description: string }[] = [
     {
         name: 'notify_service_received',
         label: 'Servise alındı',
-        description: 'Kayıt açıldığında; tahmini teslim tarihiyle.',
+        description:
+            'Kayıt açıldığında; servis numarası ve takip bağlantısıyla.',
     },
     {
         name: 'notify_service_ready',
