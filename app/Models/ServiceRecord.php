@@ -1,0 +1,246 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Concerns\HasMedia;
+use App\Concerns\NormalizesPhoneNumbers;
+use App\Enums\ServiceStatusCode;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * Servis kaydı: bir cihazın kabulden teslime yolculuğu.
+ *
+ * Tutarlar kuruştur. `subtotal` / `tax_total` / `total` kalemlerden,
+ * `paid_total` tahsilatlardan hesaplanır ve yalnız `ServiceTotals` yazar.
+ *
+ * @property string $id
+ * @property string $number
+ * @property string $equipment_id
+ * @property string $service_status_id
+ * @property string $account_id
+ * @property string|null $received_by
+ * @property string $complaint
+ * @property list<string>|null $faults
+ * @property list<string>|null $damages
+ * @property string|null $dropoff_name
+ * @property string|null $dropoff_phone
+ * @property string|null $dropoff_relation
+ * @property string|null $tracking_code
+ * @property list<string>|null $accessories
+ * @property string|null $intake_note
+ * @property CarbonImmutable $received_at
+ * @property CarbonImmutable|null $delivered_at
+ * @property CarbonImmutable|null $cancelled_at
+ * @property string|null $cancel_reason
+ * @property int $subtotal
+ * @property int $tax_total
+ * @property int $total
+ * @property int|null $payable_amount
+ * @property int $paid_total
+ * @property CarbonImmutable $created_at
+ */
+#[Fillable([
+    'number',
+    'account_id',
+    'equipment_id',
+    'service_status_id',
+    'received_by',
+    'complaint',
+    'faults',
+    'damages',
+    'dropoff_name',
+    'dropoff_phone',
+    'dropoff_relation',
+    'accessories',
+    'tracking_code',
+    'intake_note',
+    'received_at',
+])]
+class ServiceRecord extends Model
+{
+    use HasMedia, HasUuids, NormalizesPhoneNumbers, SoftDeletes;
+
+    /** Servis fotoğraflarının medya koleksiyonu. */
+    public const PHOTOS = 'photos';
+
+    /** @return list<string> */
+    protected function phoneAttributes(): array
+    {
+        return ['dropoff_phone'];
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'accessories' => 'array',
+            'faults' => 'array',
+            'damages' => 'array',
+            'tracking_code' => 'encrypted',
+            'received_at' => 'immutable_datetime',
+            'delivered_at' => 'immutable_datetime',
+            'cancelled_at' => 'immutable_datetime',
+            'subtotal' => 'integer',
+            'tax_total' => 'integer',
+            'total' => 'integer',
+            'payable_amount' => 'integer',
+            'paid_total' => 'integer',
+        ];
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Account::class, 'account_id');
+    }
+
+    /** Fotoğraflar müşterinin klasörüne (`{hesap kodu}/`) yazılır. */
+    protected function mediaAccountCode(): ?string
+    {
+        return $this->customer?->code;
+    }
+
+    public function equipment(): BelongsTo
+    {
+        return $this->belongsTo(Equipment::class)->withTrashed();
+    }
+
+    public function status(): BelongsTo
+    {
+        return $this->belongsTo(ServiceStatus::class, 'service_status_id');
+    }
+
+    public function receiver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'received_by');
+    }
+
+    /** @return HasMany<ServiceItem, $this> */
+    public function items(): HasMany
+    {
+        return $this->hasMany(ServiceItem::class)->orderBy('sort_order')->orderBy('created_at');
+    }
+
+    /** @return HasMany<Payment, $this> */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->orderBy('paid_at');
+    }
+
+    /** @return HasMany<ServiceNote, $this> */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(ServiceNote::class)->latest();
+    }
+
+    /**
+     * Arıza tespitleri, en yenisi önce (ilki geçerli tespit).
+     *
+     * @return HasMany<ServiceDiagnosis, $this>
+     */
+    public function diagnoses(): HasMany
+    {
+        return $this->hasMany(ServiceDiagnosis::class)->orderByDesc('revision');
+    }
+
+    /**
+     * Teslim öncesi kontroller, en yenisi önce.
+     *
+     * @return HasMany<ServiceCheck, $this>
+     */
+    public function checks(): HasMany
+    {
+        return $this->hasMany(ServiceCheck::class)->latest()->latest('id');
+    }
+
+    /**
+     * Geçerli arıza tespiti (en son sürüm).
+     *
+     * @return HasOne<ServiceDiagnosis, $this>
+     */
+    public function diagnosis(): HasOne
+    {
+        return $this->hasOne(ServiceDiagnosis::class)->ofMany('revision', 'max');
+    }
+
+    /** @return HasMany<ServiceStatusChange, $this> */
+    public function statusChanges(): HasMany
+    {
+        return $this->hasMany(ServiceStatusChange::class)->orderBy('changed_at');
+    }
+
+    /** @return HasOne<Delivery, $this> */
+    public function delivery(): HasOne
+    {
+        return $this->hasOne(Delivery::class);
+    }
+
+    public function statusCode(): string
+    {
+        return (string) $this->status?->code;
+    }
+
+    public function isClosed(): bool
+    {
+        return ServiceStatusCode::isClosed($this->statusCode());
+    }
+
+    /** Müşterinin borcu (kuruş): dondurulmuş tutar yoksa kalem toplamı. */
+    public function payable(): int
+    {
+        return $this->payable_amount ?? $this->total;
+    }
+
+    /** Kalan borç (kuruş); fazla ödemede negatif olabilir. */
+    public function balance(): int
+    {
+        return $this->payable() - $this->paid_total;
+    }
+
+    #[Scope]
+    protected function withStatusCode(Builder $query, string ...$codes): void
+    {
+        $query->whereHas('status', fn (Builder $q) => $q->whereIn('code', $codes));
+    }
+
+    /** Kapanmamış (teslim edilmemiş, iptal edilmemiş) kayıtlar. */
+    #[Scope]
+    protected function open(Builder $query): void
+    {
+        $query->whereHas('status', fn (Builder $q) => $q->whereNotIn('code', [
+            ServiceStatusCode::Delivered->value,
+            ServiceStatusCode::Cancelled->value,
+        ]));
+    }
+
+    /**
+     * Servis no, seri no, telefon ya da müşteri adı. Pano ve liste araması
+     * aynı kapıdan geçer.
+     */
+    #[Scope]
+    protected function search(Builder $query, ?string $term): void
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return;
+        }
+
+        $query->where(function (Builder $q) use ($term): void {
+            $q->where('number', 'like', '%'.mb_strtoupper($term, 'UTF-8').'%')
+                ->orWhereHas('equipment', fn (Builder $e) => $e->withTrashed()
+                    ->where('serial_no', 'like', '%'.mb_strtoupper($term, 'UTF-8').'%')
+                    ->orWhere('model', 'like', "%{$term}%"))
+                ->orWhereHas('customer', fn (Builder $c) => $c->search($term));
+        });
+    }
+}
