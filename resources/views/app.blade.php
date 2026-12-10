@@ -40,6 +40,9 @@
         <x-inertia::head>
             <title>{{ \App\Support\Branding::name() }}</title>
         </x-inertia::head>
+
+        {{-- Modüllerin <head> eklentisi, uygulama stilinden sonra (ör. demo profilinin renk teması): `layout.head` filtresi, HTML döner. --}}
+        {!! hooks()->apply('layout.head', '') !!}
     </head>
     <body class="font-sans antialiased">
         <x-inertia::app />
