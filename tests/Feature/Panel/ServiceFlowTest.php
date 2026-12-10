@@ -428,6 +428,20 @@ test('editing the intake without accessories keeps them; names fold the Turkish 
         ->and(Accessories::suggestions()[0])->toBe('Adaptör');
 });
 
+test('the intake is edited only while the record is accepted; once in work it is fixed', function () {
+    $record = intakeRecord($this->admin, [
+        'equipment_id' => Equipment::factory()->create(['account_id' => serviceCustomer()->id])->id,
+        'complaint' => 'x',
+    ]);
+    $this->post(route('panel.service.start', $record));
+
+    $this->patch(route('panel.service.update', $record), ['complaint' => 'değişti'])->assertSessionHas('toast.type', 'warning');
+
+    expect($record->refresh()->complaint)->toBe('x');
+    $this->get(route('panel.service.show', $record))
+        ->assertInertia(fn (Assert $page) => $page->where('editBlocker', 'Kayıt bilgileri yalnız "Kabul edildi" durumunda düzenlenir; kayıt işleme alındı.'));
+});
+
 test('intake can open a corporate customer with trade name and the contact who brought the device', function () {
     $this->actingAs($this->admin)
         ->post(route('panel.service.store'), [

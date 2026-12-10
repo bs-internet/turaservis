@@ -152,7 +152,13 @@ class ServiceRecordService
     public function updateIntake(ServiceRecord $record, array $data, User $causer): void
     {
         DB::transaction(function () use ($record, $data, $causer): void {
-            $this->lockOpen($record);
+            $this->lock($record);
+            $blocker = $this->transitions->editBlocker($record);
+
+            if ($blocker !== null) {
+                throw new ServiceGuardException($blocker);
+            }
+
             $record->fill([...$data, 'complaint' => $data['complaint'] ?? '']);
 
             if (array_key_exists('dropoff_name', $data) && blank($data['dropoff_name'])) {

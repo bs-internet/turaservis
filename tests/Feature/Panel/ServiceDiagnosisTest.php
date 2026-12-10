@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Enums\ServiceStatusCode;
 use App\Models\Equipment;
 use App\Models\ServiceRecord;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\Account\AccountProvisioner;
+use App\Services\Panel\Service\ServiceRecordService;
 use App\Support\Service\ServiceDocument;
 use App\Support\Service\ServiceTransitions;
 use Illuminate\Support\Facades\Cache;
@@ -101,6 +103,28 @@ test('closed records cannot be diagnosed', function () {
     diagnose($this->record, ['finding' => 'x']);
 
     expect($this->record->diagnoses()->count())->toBe(0);
+});
+
+test('a ready record cannot be diagnosed; back in work it can', function () {
+    $this->post(route('panel.service.start', $this->record));
+    diagnose($this->record, ['finding' => 'Güç kartı arızalı']);
+    app(ServiceRecordService::class)->changeStatus($this->record->fresh(), ServiceStatusCode::Ready->value, null, $this->admin);
+
+    diagnose($this->record, ['finding' => 'Değişti']);
+
+    expect($this->record->diagnoses()->count())->toBe(1);
+    $this->get(route('panel.service.show', $this->record))
+        ->assertInertia(fn (Assert $page) => $page->where('diagnosisBlocker', 'Kayıt hazır; tespiti değiştirmek için durumu "İşlemde"ye alın.'));
+});
+
+test('a module can lock the diagnosis in its own state', function () {
+    $this->post(route('panel.service.start', $this->record));
+    hooks()->filter('service.diagnosis.blockers', fn (array $blockers): array => [...$blockers, 'Onay bekleniyor.']);
+
+    diagnose($this->record, ['finding' => 'x']);
+
+    expect($this->record->diagnoses()->count())->toBe(0)
+        ->and(app(ServiceTransitions::class)->diagnosisBlocker($this->record->fresh()))->toBe('Onay bekleniyor.');
 });
 
 test('the setting makes a diagnosis required before ready, default off', function () {

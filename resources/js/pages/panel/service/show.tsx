@@ -235,6 +235,7 @@ export default function ServiceShow({
     customFieldValues,
     customFieldDisplay,
     diagnosisBlocker,
+    editBlocker,
     deliveryCheck,
     ...shell
 }: ServiceRecordPageProps & {
@@ -249,6 +250,8 @@ export default function ServiceShow({
     customFieldDisplay: CustomFieldDisplay[];
     /** Tespit girilemiyorsa nedeni (işleme alınmamış / kapanmış kayıt). */
     diagnosisBlocker: string | null;
+    /** Kayıt bilgileri düzenlenemiyorsa nedeni ("Hazır" / kapanmış kayıt). */
+    editBlocker: string | null;
     /** Son teslim öncesi kontrol ("Hazır"a geçerken işaretlenen maddeler). */
     deliveryCheck: {
         items: string[];
@@ -258,7 +261,6 @@ export default function ServiceShow({
     } | null;
 }) {
     const [editing, setEditing] = useState(false);
-    const closed = record.is_closed === true;
 
     return (
         <>
@@ -270,7 +272,7 @@ export default function ServiceShow({
                         <Section
                             title="Kayıt"
                             actions={
-                                !closed && (
+                                editBlocker === null && (
                                     <Button
                                         variant="ghost"
                                         size="sm"

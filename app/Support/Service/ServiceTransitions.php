@@ -122,14 +122,32 @@ final class ServiceTransitions
     }
 
     /**
-     * Arıza tespiti girilebilir mi; değilse nedeni. Tespit işleme alınmış ve
-     * açık kayıtta girilir (Hazır'da da düzeltilebilir).
+     * Arıza tespiti girilebilir mi; değilse nedeni. Tespit iş sürerken girilir:
+     * işleme alınmamış, "Hazır" (iş bitti) ya da kapanmış kayıtta değişmez.
      */
     public function diagnosisBlocker(ServiceRecord $record): ?string
     {
-        return match (true) {
+        $core = match (true) {
             $record->isClosed() => 'Kapanmış servis kaydının tespiti değiştirilemez.',
             $record->statusCode() === ServiceStatusCode::Open->value => 'Tespit girmek için önce kaydı işleme alın.',
+            $record->statusCode() === ServiceStatusCode::Ready->value => 'Kayıt hazır; tespiti değiştirmek için durumu "İşlemde"ye alın.',
+            default => null,
+        };
+
+        // Modüller kendi durumlarında tespiti kilitleyebilir (ör. müşteri onayı beklenirken).
+        return $core ?? ($this->filtered('service.diagnosis.blockers', $record, '')[0] ?? null);
+    }
+
+    /**
+     * Kayıt bilgileri (şikâyet, arızalar, aksesuarlar, not, getiren) düzenlenebilir
+     * mi; değilse nedeni. Yalnız "Kabul edildi" durumunda düzenlenir: kayıt işleme
+     * alındıktan sonra kabuldeki bilgiler sabittir.
+     */
+    public function editBlocker(ServiceRecord $record): ?string
+    {
+        return match (true) {
+            $record->isClosed() => 'Kapanmış servis kaydı değiştirilemez.',
+            $record->statusCode() !== ServiceStatusCode::Open->value => 'Kayıt bilgileri yalnız "Kabul edildi" durumunda düzenlenir; kayıt işleme alındı.',
             default => null,
         };
     }

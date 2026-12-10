@@ -209,6 +209,7 @@ class ServiceRecordsController extends Controller
 
         return $page->render('panel/service/show', $record, [
             'diagnosisBlocker' => $transitions->diagnosisBlocker($record),
+            'editBlocker' => $transitions->editBlocker($record),
             // Son teslim öncesi kontrol ("Hazır"a geçerken işaretlenen maddeler).
             'deliveryCheck' => fn (): ?array => DeliveryChecks::latest($record),
             'photos' => $photos->list($record),

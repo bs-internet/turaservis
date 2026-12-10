@@ -347,9 +347,9 @@ export function ListFilters({
                 event.preventDefault();
                 onSubmit();
             }}
-            className="flex flex-col gap-2 lg:flex-row lg:items-center"
+            className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center"
         >
-            <div className="relative min-w-0 flex-1 lg:max-w-md">
+            <div className="relative min-w-0 flex-1 lg:max-w-md lg:min-w-64">
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                     value={search}
@@ -359,8 +359,11 @@ export function ListFilters({
                     className="pl-9"
                 />
             </div>
+            {/* Seçim kutuları geniş ekranda yan yana, eşit genişlikte; sığmazsa alt satıra geçer. */}
             {children && (
-                <div className="grid grid-cols-2 gap-2 lg:w-96">{children}</div>
+                <div className="grid grid-cols-2 gap-2 *:only:col-span-2 lg:flex lg:flex-wrap lg:*:w-48">
+                    {children}
+                </div>
             )}
             <div className="flex gap-2">
                 <Button type="submit" variant="secondary">

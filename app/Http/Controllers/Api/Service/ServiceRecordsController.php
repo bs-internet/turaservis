@@ -263,6 +263,7 @@ class ServiceRecordsController extends ApiController
             'closing_blockers' => $props['closing'],
             'blockers' => [
                 'diagnosis' => $this->transitions->diagnosisBlocker($record),
+                'edit' => $this->transitions->editBlocker($record),
                 'items' => $this->transitions->itemBlocker($record),
                 'payments' => $this->charges->paymentBlocker($record),
             ],
