@@ -96,7 +96,7 @@ final class ToolCatalog
                 'q' => P::string('Servis no, müşteri, telefon, seri no, marka / model içinde arar.'),
                 'page' => P::integer('Sayfa numarası.'),
             ]),
-            new ApiTool('get_service_intake_options', 'api.service.create', 'Servis kabul seçenekleri', 'Servis kabulü için seçenekler: kategoriler, markalar, aksesuar önerileri, tanımlı arızalar / hasarlar, özel alanlar, ödeme yöntemleri, kalem türleri, KDV oranları, fiyat listesi (price_items). serial ile cihaz, customer_q ile müşteri arar (kabulden önce cihazın kayıtlı olup olmadığını buradan bakın).', [
+            new ApiTool('get_service_intake_options', 'api.service.create', 'Servis kabul seçenekleri', 'Servis kabulü için seçenekler: kategoriler, markalar, aksesuar önerileri, tanımlı arızalar / hasarlar, özel alanlar, kargo firmaları (carriers), ödeme yöntemleri, kalem türleri, KDV oranları, fiyat listesi (price_items). serial ile cihaz, customer_q ile müşteri arar (kabulden önce cihazın kayıtlı olup olmadığını buradan bakın).', [
                 'serial' => P::string('Seri no ile kayıtlı cihaz arar (open_record doluysa cihaz zaten serviste).'),
                 'customer_q' => P::string('Müşteri arar (ad, telefon, e-posta).'),
             ]),
@@ -113,6 +113,9 @@ final class ToolCatalog
                 'dropoff_name' => P::string('Cihazı müşteri dışında biri getirdiyse adı.'),
                 'dropoff_phone' => P::string('Getirenin telefonu.'),
                 'dropoff_relation' => P::string('Getirenin yakınlığı (ör. eşi, çalışanı).'),
+                'arrived_by_cargo' => P::boolean('Cihaz kargoyla geldiyse true (getiren alanları yok sayılır).'),
+                'arrival_carrier_id' => P::string('Kargoyla geldiyse firma kimliği (get_service_intake_options → carriers[].id; isteğe bağlı).'),
+                'arrival_tracking_number' => P::string('Kargoyla geldiyse takip numarası (isteğe bağlı).'),
                 'intake_note' => P::string('İç not (müşteriye görünmez).'),
                 'custom_fields' => $customFields,
             ]),
@@ -126,6 +129,9 @@ final class ToolCatalog
                 'dropoff_name' => P::string('Getirenin adı.'),
                 'dropoff_phone' => P::string('Getirenin telefonu.'),
                 'dropoff_relation' => P::string('Getirenin yakınlığı.'),
+                'arrived_by_cargo' => P::boolean('Cihaz kargoyla geldi mi (gönderilmezse kargo bilgisi değişmez).'),
+                'arrival_carrier_id' => P::string('Kargo firmasının kimliği (carriers[].id).'),
+                'arrival_tracking_number' => P::string('Geliş kargosunun takip numarası.'),
                 'intake_note' => P::string('İç not.'),
                 'custom_fields' => $customFields,
             ]),
@@ -139,8 +145,11 @@ final class ToolCatalog
             new ApiTool('start_service', 'api.service.start', 'İşleme al', 'Kabul edilmiş kaydı işleme alır (durum: İşlemde).', [
                 'note' => P::string('Not.'),
             ]),
-            new ApiTool('deliver_service', 'api.service.deliver', 'Teslim et', 'Hazır durumdaki cihazı teslim eder. Kalan borç varsa ya payment_amount + payment_method ile tahsil edin ya da unpaid=true ile "sonra ödenecek" işaretleyin.', [
-                'recipient_name' => P::string('Teslim alan kişinin adı.', true),
+            new ApiTool('deliver_service', 'api.service.deliver', 'Teslim et', 'Hazır durumdaki cihazı teslim eder: elden (method=hand) ya da kargoyla (method=cargo + carrier_id + tracking_number; müşteriye takip bağlantısı gider). Kalan borç varsa ya payment_amount + payment_method ile tahsil edin ya da unpaid=true ile "sonra ödenecek" işaretleyin.', [
+                'method' => P::string('hand (elden, varsayılan) | cargo (kargoyla gönderim).', false, ['hand', 'cargo']),
+                'carrier_id' => P::string('Kargoda zorunlu: firma kimliği (list_carriers ya da get_service_intake_options → carriers).'),
+                'tracking_number' => P::string('Kargoda zorunlu: takip numarası.'),
+                'recipient_name' => P::string('Teslim alan kişinin adı (elden teslimde zorunlu; kargoda boşsa müşterinin adı).'),
                 'recipient_phone' => P::string('Teslim alanın telefonu.'),
                 'recipient_relation' => P::string('Teslim alanın müşteriye yakınlığı.'),
                 'note' => P::string('Teslim notu.'),
@@ -376,6 +385,11 @@ final class ToolCatalog
             ['tax', 'taxes', 'taxes', 'Vergi oranı', [
                 'name' => P::string('Ad (ör. KDV %20).', true),
                 'rate' => P::number('Oran (ör. 20).', true),
+                'status' => $status, 'sort_order' => $sort,
+            ], [], []],
+            ['carrier', 'carriers', 'carriers', 'Kargo firması', [
+                'name' => P::string('Firma adı (ör. Yurtiçi Kargo).', true),
+                'tracking_url' => P::string('Takip bağlantısı; {code} takip numarasının yeri (ör. https://firma.com/takip?no={code}).'),
                 'status' => $status, 'sort_order' => $sort,
             ], [], []],
             ['city', 'cities', 'countries.cities', 'İl', [

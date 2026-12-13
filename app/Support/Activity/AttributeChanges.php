@@ -47,6 +47,8 @@ final class AttributeChanges
         'media_directory',
         'account_id',
         'customer_id',
+        // Firma adı (arrival_carrier_name) ayrıca yazılır.
+        'arrival_carrier_id',
     ];
 
     /**

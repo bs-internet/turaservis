@@ -29,6 +29,7 @@ use App\Support\Options\FormOptions;
 use App\Support\Phone\PhoneNumber;
 use App\Support\Registry\ExtensionRegistry;
 use App\Support\Service\Accessories;
+use App\Support\Service\Cargo;
 use App\Support\Service\DeliveryChecks;
 use App\Support\Service\Faults;
 use App\Support\Service\PriceList;
@@ -122,6 +123,8 @@ class ServiceRecordsController extends ApiController
                 ->map(fn (Account $customer): array => $this->customerOption($customer))
                 ->all(),
             'customer_types' => FormOptions::customerTypes(),
+            // Kargoyla gelen cihazda seçilen firmalar (arrival_carrier_id).
+            'carriers' => Cargo::options(),
             'categories' => FormOptions::categories(),
             'brands' => FormOptions::brands(),
             'accessories' => Accessories::suggestions(),

@@ -9,6 +9,7 @@ use App\Rules\PhoneNumberRule;
 use App\Support\CustomFields\CustomFieldRegistry;
 use App\Support\CustomFields\CustomFields;
 use App\Support\Service\Accessories;
+use App\Support\Service\Cargo;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateServiceIntakeRequest extends FormRequest
@@ -60,6 +61,7 @@ class UpdateServiceIntakeRequest extends FormRequest
             'dropoff_name' => ['nullable', 'string', 'max:255'],
             'dropoff_phone' => ['nullable', 'string', 'max:32', new PhoneNumberRule],
             'dropoff_relation' => ['nullable', 'string', 'max:64'],
+            ...Cargo::arrivalRules($this->route('record')?->arrival_carrier_id),
             ...CustomFields::rules(CustomFieldRegistry::SERVICE, $this->categoryId()),
         ];
     }
@@ -84,6 +86,7 @@ class UpdateServiceIntakeRequest extends FormRequest
             'dropoff_name' => 'getiren kişinin adı',
             'dropoff_phone' => 'getiren kişinin telefonu',
             'dropoff_relation' => 'yakınlığı',
+            ...Cargo::attributes(),
             ...CustomFields::attributes(CustomFieldRegistry::SERVICE, $this->categoryId()),
             'complaint' => 'arıza / şikâyet',
             'faults' => 'tanımlı arızalar',

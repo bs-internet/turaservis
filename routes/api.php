@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\Service\ServiceDocumentsController;
 use App\Http\Controllers\Api\Service\ServiceRecordsController;
 use App\Http\Controllers\Api\Settings\GeneralSettingsController;
 use App\Http\Controllers\Api\Settings\ServiceDefinitionsController;
+use App\Http\Controllers\Api\Tools\Definitions\CarrierController;
 use App\Http\Controllers\Api\Tools\Definitions\CityController;
 use App\Http\Controllers\Api\Tools\Definitions\CountryController;
 use App\Http\Controllers\Api\Tools\Definitions\CurrencyController;
@@ -163,6 +164,7 @@ Route::prefix('tools')->name('tools.')->group(function () {
         Route::name('currencies.')->group(fn () => $definition('currencies', CurrencyController::class, 'currency'));
         Route::name('countries.')->group(fn () => $definition('countries', CountryController::class, 'country'));
         Route::name('taxes.')->group(fn () => $definition('taxes', TaxController::class, 'tax'));
+        Route::name('carriers.')->group(fn () => $definition('carriers', CarrierController::class, 'carrier'));
 
         Route::scopeBindings()->controller(CityController::class)->prefix('countries/{country:slug}/cities')->name('countries.cities.')->group(function () {
             Route::get('/', 'index')->name('index');

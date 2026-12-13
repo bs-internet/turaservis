@@ -1,4 +1,4 @@
-import { Globe, Mail, MapPin, Phone } from 'lucide-react';
+import { Globe, Mail, MapPin, Phone, Truck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { StatusDot, StatusPill } from '@/components/panel/status-pill';
 import { formatDateTime } from '@/lib/format';
@@ -66,6 +66,17 @@ export function ServiceDocumentView({
                 </Row>
                 <Row label="Müşteri">{doc.customer.name}</Row>
                 <Row label="Kayıt">{formatDateTime(doc.received_at)}</Row>
+                {doc.arrival && (
+                    <Row label="Geliş">
+                        {[
+                            'Kargoyla',
+                            doc.arrival.carrier,
+                            doc.arrival.tracking_number,
+                        ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                    </Row>
+                )}
                 {doc.accessories && (
                     <Row label="Aksesuarlar">{doc.accessories}</Row>
                 )}
@@ -80,6 +91,33 @@ export function ServiceDocumentView({
                     )}
                 </div>
             </Card>
+
+            {doc.delivery?.cargo && (
+                <Card title="Kargo">
+                    <Row label="Kargo firması">
+                        {doc.delivery.cargo.carrier ?? '-'}
+                    </Row>
+                    <Row label="Takip numarası">
+                        <span className="font-mono">
+                            {doc.delivery.cargo.tracking_number ?? '-'}
+                        </span>
+                    </Row>
+                    <Row label="Gönderim">
+                        {formatDateTime(doc.delivery.delivered_at)}
+                    </Row>
+                    {doc.delivery.cargo.tracking_url && (
+                        <a
+                            href={doc.delivery.cargo.tracking_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-3 flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                        >
+                            <Truck className="size-4" />
+                            Kargoyu takip et
+                        </a>
+                    )}
+                </Card>
+            )}
 
             {doc.diagnosis && (
                 <Card title="Arıza tespiti">

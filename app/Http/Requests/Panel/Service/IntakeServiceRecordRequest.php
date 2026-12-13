@@ -10,6 +10,7 @@ use App\Rules\PhoneNumberRule;
 use App\Support\CustomFields\CustomFieldRegistry;
 use App\Support\CustomFields\CustomFields;
 use App\Support\Service\Accessories;
+use App\Support\Service\Cargo;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -98,6 +99,8 @@ class IntakeServiceRecordRequest extends FormRequest
             'dropoff_name' => ['nullable', 'string', 'max:255'],
             'dropoff_phone' => ['nullable', 'string', 'max:32', new PhoneNumberRule],
             'dropoff_relation' => ['nullable', 'string', 'max:64'],
+            // Cihaz kargoyla geldiyse: işaret, isteğe bağlı firma ve takip no.
+            ...Cargo::arrivalRules(),
             // Kabulde çekilen fotoğraflar (ServicePhotoService::LIMIT içinde).
             'photos' => ['nullable', 'array', 'max:10'],
             'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
@@ -166,6 +169,7 @@ class IntakeServiceRecordRequest extends FormRequest
             'dropoff_name' => 'getiren kişinin adı',
             'dropoff_phone' => 'getiren kişinin telefonu',
             'dropoff_relation' => 'yakınlığı',
+            ...Cargo::attributes(),
             ...CustomFields::attributes(CustomFieldRegistry::SERVICE, $this->categoryId()),
             ...CustomFields::attributes(CustomFieldRegistry::EQUIPMENT, $this->categoryId(), 'equipment.custom_fields'),
             ...CustomFields::attributes(CustomFieldRegistry::CUSTOMER, null, 'customer.custom_fields'),

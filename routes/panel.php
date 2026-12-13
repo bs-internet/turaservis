@@ -38,6 +38,7 @@ use App\Http\Controllers\Panel\Settings\Service\ServiceStatusController;
 use App\Http\Controllers\Panel\System\UpdateController;
 use App\Http\Controllers\Panel\Tools\Activity\ActivityController;
 use App\Http\Controllers\Panel\Tools\Cache\CacheController;
+use App\Http\Controllers\Panel\Tools\Definitions\CarrierController;
 use App\Http\Controllers\Panel\Tools\Definitions\CityController;
 use App\Http\Controllers\Panel\Tools\Definitions\CountryController;
 use App\Http\Controllers\Panel\Tools\Definitions\CurrencyController;
@@ -250,6 +251,17 @@ Route::middleware(['auth', 'verified', 'user_type:admin', 'active_user', 'write_
                 Route::delete('/{tax}', 'destroy')->name('destroy');
                 Route::patch('/deleted/{tax}', 'restore')->name('restore');
                 Route::delete('/deleted/{tax}', 'forceDelete')->name('force-delete');
+            });
+
+            Route::controller(CarrierController::class)->prefix('carriers')->name('carriers.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/deleted', 'deleted')->name('deleted');
+                Route::post('/', 'store')->name('store');
+                Route::put('/{carrier}', 'update')->name('update');
+                Route::patch('/{carrier}/status', 'status')->name('status');
+                Route::delete('/{carrier}', 'destroy')->name('destroy');
+                Route::patch('/deleted/{carrier}', 'restore')->name('restore');
+                Route::delete('/deleted/{carrier}', 'forceDelete')->name('force-delete');
             });
         });
 

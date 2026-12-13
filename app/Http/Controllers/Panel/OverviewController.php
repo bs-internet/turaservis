@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Panel;
 
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
+use App\Models\Carrier;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\Currency;
@@ -135,6 +136,9 @@ class OverviewController extends Controller
             ],
             'panel.tools.definitions.taxes.index' => [
                 'text' => self::counts(Tax::query()->count(), Tax::query()->where('status', 'active')->count(), 'oran'),
+            ],
+            'panel.tools.definitions.carriers.index' => [
+                'text' => self::counts(Carrier::query()->count(), Carrier::query()->where('status', 'active')->count(), 'firma'),
             ],
         ];
 

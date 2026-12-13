@@ -58,6 +58,8 @@ final class ServiceRecordPage
             'notes.user:id,name',
             'statusChanges.changer:id,name',
             'delivery.deliverer:id,name',
+            'delivery.carrier',
+            'arrivalCarrier',
         ]);
 
         return [
@@ -70,6 +72,8 @@ final class ServiceRecordPage
             'trackingUrl' => ServiceTrackingLink::url($record),
             // Teslim penceresindeki tahsilat ve Ödemeler sekmesi.
             'paymentMethods' => FormOptions::paymentMethods(),
+            // Teslim penceresi (kargoyla gönder) ve kayıt bilgileri (kargoyla geldi).
+            'carriers' => Cargo::options(),
             // Modüllerin sekmeleri ve yuvalarına verdiği veri.
             'extensionTabs' => $this->extensions->tabsFor('service', $record, $this->request->user()),
             'extensions' => $this->extensions->detailFor('service', $record, $this->request),

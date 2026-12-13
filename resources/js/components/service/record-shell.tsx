@@ -15,6 +15,7 @@ import {
     Receipt,
     RotateCcw,
     Send,
+    Truck,
     Wrench,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -26,6 +27,7 @@ import { FormSheet } from '@/components/panel/form-sheet';
 import { LinkTabs } from '@/components/panel/link-tabs';
 import { PageHeader } from '@/components/panel/page';
 import { StatusPill } from '@/components/panel/status-pill';
+import { CargoFields } from '@/components/service/cargo-fields';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -57,6 +59,7 @@ import {
     status as changeStatus,
 } from '@/routes/panel/service';
 import type {
+    CarrierOption,
     DetailExtensions,
     ExtensionTab,
     Option,
@@ -77,6 +80,8 @@ export type ServiceRecordPageProps = {
     trackingUrl: string;
     /** Ödeme yöntemleri (teslim penceresi ve Ödemeler sekmesi). */
     paymentMethods: Option[];
+    /** Aktif kargo firmaları (teslimde "Kargoyla gönder", kayıtta "Kargoyla geldi"). */
+    carriers?: CarrierOption[];
     /** Modüllerin eklediği sekmeler (ExtensionRegistry::tab()). */
     extensionTabs?: ExtensionTab[];
     /** Modüllerin bu kayda verdiği veri (ExtensionRegistry::detail()). */
@@ -86,14 +91,20 @@ export type ServiceRecordPageProps = {
 function DeliverSheet({
     record,
     methods,
+    carriers,
     onClose,
 }: {
     record: ServiceRecordDetail;
     methods: Option[];
+    carriers: CarrierOption[];
     onClose: () => void;
 }) {
     const owed = record.balance > 0;
     const form = useForm<{
+        /** Elden teslim ya da kargoyla gönderim. */
+        method: 'hand' | 'cargo';
+        carrier_id: string;
+        tracking_number: string;
         recipient_name: string;
         recipient_phone: string;
         recipient_relation: string;
@@ -103,6 +114,16 @@ function DeliverSheet({
         unpaid: boolean;
         extensions: ExtensionValues;
     }>({
+        // Kargoyla gelen cihaz çoğunlukla kargoyla geri gider.
+        method: record.arrival ? 'cargo' : 'hand',
+        carrier_id:
+            record.arrival?.carrier_id &&
+            carriers.some(
+                (carrier) => carrier.id === record.arrival?.carrier_id,
+            )
+                ? record.arrival.carrier_id
+                : '',
+        tracking_number: '',
         recipient_name: record.customer?.name ?? '',
         recipient_phone: record.customer?.phone_display ?? '',
         recipient_relation: '',
@@ -125,18 +146,65 @@ function DeliverSheet({
         });
     };
 
+    const cargo = form.data.method === 'cargo';
+
     return (
         <FormSheet
             title="Teslim et"
-            description="Cihazı teslim alan kişiyi yazın."
+            description={
+                cargo
+                    ? 'Kargo firmasını ve takip numarasını girin; takip bağlantısı müşteriye gönderilir.'
+                    : 'Cihazı teslim alan kişiyi yazın.'
+            }
             onSubmit={submit}
             onClose={onClose}
             processing={form.processing}
             submitLabel={
-                owed && paying > 0 ? 'Ödemeyi al ve teslim et' : 'Teslim et'
+                cargo
+                    ? 'Kargoya verildi olarak kaydet'
+                    : owed && paying > 0
+                      ? 'Ödemeyi al ve teslim et'
+                      : 'Teslim et'
             }
-            submitIcon={<PackageCheck />}
+            submitIcon={cargo ? <Truck /> : <PackageCheck />}
         >
+            <div className="grid grid-cols-2 gap-2">
+                <Button
+                    type="button"
+                    variant={cargo ? 'outline' : 'default'}
+                    onClick={() => form.setData('method', 'hand')}
+                >
+                    <PackageCheck />
+                    Elden teslim
+                </Button>
+                <Button
+                    type="button"
+                    variant={cargo ? 'default' : 'outline'}
+                    onClick={() => form.setData('method', 'cargo')}
+                >
+                    <Truck />
+                    Kargoyla gönder
+                </Button>
+            </div>
+            {cargo && (
+                <CargoFields
+                    idPrefix="deliver"
+                    required
+                    carriers={carriers}
+                    carrierId={form.data.carrier_id}
+                    trackingNumber={form.data.tracking_number}
+                    onCarrierChange={(value) =>
+                        form.setData('carrier_id', value)
+                    }
+                    onTrackingNumberChange={(value) =>
+                        form.setData('tracking_number', value)
+                    }
+                    errors={{
+                        carrier: form.errors.carrier_id,
+                        tracking_number: form.errors.tracking_number,
+                    }}
+                />
+            )}
             {owed && (
                 <div className="flex flex-col gap-4 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/40">
                     <div className="flex items-start gap-2 text-sm">
@@ -203,10 +271,10 @@ function DeliverSheet({
                 </div>
             )}
             <FormField
-                label="Teslim alan"
+                label={cargo ? 'Alıcı' : 'Teslim alan'}
                 htmlFor="recipient_name"
                 error={form.errors.recipient_name}
-                required
+                required={!cargo}
             >
                 <Input
                     id="recipient_name"
@@ -216,34 +284,44 @@ function DeliverSheet({
                     }
                 />
             </FormField>
-            <FormField
-                label="Telefon"
-                htmlFor="recipient_phone"
-                error={form.errors.recipient_phone}
-            >
-                <Input
-                    id="recipient_phone"
-                    type="tel"
-                    value={form.data.recipient_phone}
-                    onChange={(event) =>
-                        form.setData('recipient_phone', event.target.value)
-                    }
-                />
-            </FormField>
-            <FormField
-                label="Yakınlık"
-                htmlFor="recipient_relation"
-                error={form.errors.recipient_relation}
-                hint="Müşterinin kendisi değilse: eşi, çalışanı…"
-            >
-                <Input
-                    id="recipient_relation"
-                    value={form.data.recipient_relation}
-                    onChange={(event) =>
-                        form.setData('recipient_relation', event.target.value)
-                    }
-                />
-            </FormField>
+            {!cargo && (
+                <>
+                    <FormField
+                        label="Telefon"
+                        htmlFor="recipient_phone"
+                        error={form.errors.recipient_phone}
+                    >
+                        <Input
+                            id="recipient_phone"
+                            type="tel"
+                            value={form.data.recipient_phone}
+                            onChange={(event) =>
+                                form.setData(
+                                    'recipient_phone',
+                                    event.target.value,
+                                )
+                            }
+                        />
+                    </FormField>
+                    <FormField
+                        label="Yakınlık"
+                        htmlFor="recipient_relation"
+                        error={form.errors.recipient_relation}
+                        hint="Müşterinin kendisi değilse: eşi, çalışanı…"
+                    >
+                        <Input
+                            id="recipient_relation"
+                            value={form.data.recipient_relation}
+                            onChange={(event) =>
+                                form.setData(
+                                    'recipient_relation',
+                                    event.target.value,
+                                )
+                            }
+                        />
+                    </FormField>
+                </>
+            )}
             <FormField
                 label="Not"
                 htmlFor="deliver_note"
@@ -512,6 +590,7 @@ export function ServiceRecordShell({
     closing,
     trackingUrl,
     paymentMethods,
+    carriers = [],
     extensionTabs = [],
     children,
 }: Omit<ServiceRecordPageProps, 'record'> & {
@@ -841,6 +920,7 @@ export function ServiceRecordShell({
                 <DeliverSheet
                     record={record}
                     methods={paymentMethods}
+                    carriers={carriers}
                     onClose={() => setSheet(null)}
                 />
             )}

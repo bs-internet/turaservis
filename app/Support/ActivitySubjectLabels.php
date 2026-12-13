@@ -27,6 +27,7 @@ class ActivitySubjectLabels
             'PriceItem' => 'Fiyat listesi kalemi',
             'CustomField' => 'Özel alan',
             'Account' => 'Hesap',
+            'Carrier' => 'Kargo Firması',
             'City' => 'İl',
             'Country' => 'Ülke',
             'Currency' => 'Para Birimi',

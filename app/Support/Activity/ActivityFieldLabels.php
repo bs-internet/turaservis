@@ -50,6 +50,10 @@ final class ActivityFieldLabels
         'complaint' => 'Arıza / şikâyet',
         'accessories' => 'Aksesuarlar',
         'intake_note' => 'Kayıt notu',
+        'tracking_url' => 'Takip bağlantısı',
+        'arrived_by_cargo' => 'Kargoyla geldi',
+        'arrival_carrier_name' => 'Geliş kargo firması',
+        'arrival_tracking_number' => 'Geliş takip no',
     ];
 
     public static function for(string $field): string

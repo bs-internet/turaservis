@@ -62,6 +62,7 @@ final class ApiTool extends Tool
         'language' => 'Dilin kimliği (UUID).',
         'currency' => 'Para biriminin kimliği (UUID).',
         'tax' => 'Vergi oranının kimliği (UUID).',
+        'carrier' => 'Kargo firmasının kimliği (UUID).',
         'type' => 'Tür.',
     ];
 

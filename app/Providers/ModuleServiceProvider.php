@@ -232,6 +232,15 @@ final class ModuleServiceProvider extends ServiceProvider
                     'permission' => 'panel.tools.definitions.taxes.index',
                     'order' => 50,
                 ],
+                [
+                    'key' => 'panel.tools.definitions.carriers.index',
+                    'title' => 'Kargo Firmaları',
+                    'icon' => 'truck',
+                    'description' => 'Kargoyla gelen ve gönderilen cihazlarda seçilen firmalar, takip bağlantısı.',
+                    'href' => route('panel.tools.definitions.carriers.index'),
+                    'permission' => 'panel.tools.definitions.carriers.index',
+                    'order' => 60,
+                ],
             ],
         ]);
 

@@ -12,10 +12,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Teslim tutanağı; teslim alanın künyesi dondurulur.
+ * Teslim tutanağı; teslim alanın künyesi dondurulur. Teslim elden ya da
+ * kargoyla olur; kargoda firma adı dondurulur, takip bağlantısı firmanın
+ * şablonundan üretilir.
  *
  * @property string $id
  * @property string $service_record_id
+ * @property string $method
+ * @property string|null $carrier_id
+ * @property string|null $carrier_name
+ * @property string|null $tracking_number
  * @property string $recipient_name
  * @property string|null $recipient_phone
  * @property string|null $recipient_relation
@@ -24,6 +30,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $note
  */
 #[Fillable([
+    'method',
+    'carrier_id',
+    'carrier_name',
+    'tracking_number',
     'recipient_name',
     'recipient_phone',
     'recipient_relation',
@@ -34,6 +44,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Delivery extends Model
 {
     use HasUuids, NormalizesPhoneNumbers;
+
+    /** Elden teslim. */
+    public const HAND = 'hand';
+
+    /** Kargoyla gönderim. */
+    public const CARGO = 'cargo';
 
     protected function casts(): array
     {
@@ -55,5 +71,21 @@ class Delivery extends Model
     public function deliverer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'delivered_by');
+    }
+
+    public function carrier(): BelongsTo
+    {
+        return $this->belongsTo(Carrier::class)->withTrashed();
+    }
+
+    public function byCargo(): bool
+    {
+        return $this->method === self::CARGO;
+    }
+
+    /** Kargo takip bağlantısı (kargoyla gönderildiyse ve firmanın şablonu varsa). */
+    public function trackingLink(): ?string
+    {
+        return $this->byCargo() ? $this->carrier?->trackingLink($this->tracking_number) : null;
     }
 }

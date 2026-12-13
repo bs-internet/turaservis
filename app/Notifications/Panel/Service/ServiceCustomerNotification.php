@@ -63,25 +63,33 @@ class ServiceCustomerNotification extends Notification implements ShouldQueue
     {
         return [
             'type' => 'service.'.$this->kind,
-            'title' => self::title($this->kind, $this->record->number),
-            'message' => self::summary($this->kind),
+            'title' => self::title($this->kind, $this->record->number, self::shipped($this->record, $this->kind)),
+            'message' => self::summary($this->kind, self::shipped($this->record, $this->kind)),
         ];
     }
 
-    public static function title(string $kind, string $number): string
+    /** Teslim kargoyla mı yapıldı (bildirim metni ona göre). */
+    public static function shipped(ServiceRecord $record, string $kind): bool
     {
-        return match ($kind) {
-            self::READY => "{$number}: cihazınız hazır",
-            self::DELIVERED => "{$number}: cihazınız teslim edildi",
+        return $kind === self::DELIVERED && ($record->delivery()->first()?->byCargo() ?? false);
+    }
+
+    public static function title(string $kind, string $number, bool $shipped = false): string
+    {
+        return match (true) {
+            $shipped => "{$number}: cihazınız kargoya verildi",
+            $kind === self::READY => "{$number}: cihazınız hazır",
+            $kind === self::DELIVERED => "{$number}: cihazınız teslim edildi",
             default => "{$number}: cihazınız servise alındı",
         };
     }
 
-    public static function summary(string $kind): string
+    public static function summary(string $kind, bool $shipped = false): string
     {
-        return match ($kind) {
-            self::READY => 'Cihazınızın işlemleri tamamlandı, teslim alabilirsiniz.',
-            self::DELIVERED => 'Cihazınız teslim edildi. Bizi tercih ettiğiniz için teşekkür ederiz.',
+        return match (true) {
+            $shipped => 'Cihazınız kargoya verildi. Gönderinizi kargo takip bağlantısından izleyebilirsiniz.',
+            $kind === self::READY => 'Cihazınızın işlemleri tamamlandı, teslim alabilirsiniz.',
+            $kind === self::DELIVERED => 'Cihazınız teslim edildi. Bizi tercih ettiğiniz için teşekkür ederiz.',
             default => 'Cihazınız servis kaydıyla teslim alındı. Durumunu takip bağlantısından izleyebilirsiniz.',
         };
     }

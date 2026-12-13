@@ -114,6 +114,8 @@ curl -X PATCH …/api/v1/service/{id}/status  -d '{"status":"ready"}'
 # teslim öncesi kontrol tanımlıysa: transitions[code=ready].checks listesinin tamamı
 curl -X PATCH …/api/v1/service/{id}/status  -d '{"status":"ready","checks":["Test çalıştırması yapıldı"],"check_note":"…"}'
 curl -X POST  …/api/v1/service/{id}/deliver -d '{"recipient_name":"Ayşe Yılmaz","payment_amount":"600","payment_method":"card"}'
+# kargoyla gönderim: firma + takip no zorunlu; müşteriye takip bağlantısı gider
+curl -X POST  …/api/v1/service/{id}/deliver -d '{"method":"cargo","carrier_id":"…","tracking_number":"123456789"}'
 ```
 
 Kabul üç biçimde yapılır:
@@ -212,7 +214,7 @@ hooks()->filter('mcp.tools', fn (array $tools) => [...$tools,
 | PATCH | `/api/v1/service/{record}` | `panel.service.update` | `update_service_intake` | Kabul bilgilerini düzelt |
 | PATCH | `/api/v1/service/{record}/status` | `panel.service.status` | `change_service_status` | Servis durumunu değiştir |
 | POST | `/api/v1/service/{record}/start` | `panel.service.start` | `start_service` | İşleme al |
-| POST | `/api/v1/service/{record}/deliver` | `panel.service.deliver` | `deliver_service` | Teslim et |
+| POST | `/api/v1/service/{record}/deliver` | `panel.service.deliver` | `deliver_service` | Teslim et (elden ya da `method=cargo` + `carrier_id` + `tracking_number`) |
 | POST | `/api/v1/service/{record}/cancel` | `panel.service.cancel` | `cancel_service` | Servisi iptal et |
 | POST | `/api/v1/service/{record}/notes` | `panel.service.notes.store` | `add_service_note` | Not ekle |
 | POST | `/api/v1/service/{record}/diagnosis` | `panel.service.diagnosis.store` | `save_service_diagnosis` | Arıza tespiti |
@@ -313,6 +315,14 @@ hooks()->filter('mcp.tools', fn (array $tools) => [...$tools,
 | DELETE | `/api/v1/tools/definitions/taxes/{tax}` | `panel.tools.definitions.taxes.destroy` | `delete_tax` | Vergi oranı sil |
 | PATCH | `/api/v1/tools/definitions/taxes/deleted/{tax}` | `panel.tools.definitions.taxes.restore` | `restore_tax` | Vergi oranı geri al |
 | DELETE | `/api/v1/tools/definitions/taxes/deleted/{tax}` | `panel.tools.definitions.taxes.force-delete` | `force_delete_tax` | Vergi oranı kalıcı sil |
+| GET | `/api/v1/tools/definitions/carriers` | `panel.tools.definitions.carriers.index` | `list_carriers` | Kargo firması listesi |
+| GET | `/api/v1/tools/definitions/carriers/deleted` | `panel.tools.definitions.carriers.deleted` | `list_deleted_carriers` | Silinmiş: Kargo firması |
+| POST | `/api/v1/tools/definitions/carriers` | `panel.tools.definitions.carriers.store` | `create_carrier` | Kargo firması ekle (`tracking_url` içinde `{code}`) |
+| PUT | `/api/v1/tools/definitions/carriers/{carrier}` | `panel.tools.definitions.carriers.update` | `update_carrier` | Kargo firması güncelle |
+| PATCH | `/api/v1/tools/definitions/carriers/{carrier}/status` | `panel.tools.definitions.carriers.status` | `toggle_carrier_status` | Kargo firması aç / kapa |
+| DELETE | `/api/v1/tools/definitions/carriers/{carrier}` | `panel.tools.definitions.carriers.destroy` | `delete_carrier` | Kargo firması sil |
+| PATCH | `/api/v1/tools/definitions/carriers/deleted/{carrier}` | `panel.tools.definitions.carriers.restore` | `restore_carrier` | Kargo firması geri al |
+| DELETE | `/api/v1/tools/definitions/carriers/deleted/{carrier}` | `panel.tools.definitions.carriers.force-delete` | `force_delete_carrier` | Kargo firması kalıcı sil |
 | GET | `/api/v1/tools/definitions/countries/{country}/cities` | `panel.tools.definitions.countries.cities.index` | `list_cities` | İl listesi |
 | GET | `/api/v1/tools/definitions/countries/{country}/cities/deleted` | `panel.tools.definitions.countries.cities.deleted` | `list_deleted_cities` | Silinmiş: İl |
 | POST | `/api/v1/tools/definitions/countries/{country}/cities` | `panel.tools.definitions.countries.cities.store` | `create_city` | İl ekle |

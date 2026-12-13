@@ -28,6 +28,7 @@ use App\Services\Panel\Members\MemberService;
 use App\Support\Activity\AttributeChanges;
 use App\Support\CustomFields\CustomFieldRegistry;
 use App\Support\CustomFields\CustomFields;
+use App\Support\Service\Cargo;
 use App\Support\Service\ServiceNumberGenerator;
 use App\Support\Service\ServiceTransitions;
 use App\Support\Service\TrackingAccess;
@@ -123,6 +124,8 @@ class ServiceRecordService
                 'dropoff_phone' => filled($data['dropoff_name'] ?? null) ? ($data['dropoff_phone'] ?? null) : null,
                 'dropoff_relation' => filled($data['dropoff_name'] ?? null) ? ($data['dropoff_relation'] ?? null) : null,
                 'received_at' => now(),
+                // Kargoyla geldiyse firma adı dondurulur; getiren künyesi boşalır.
+                ...Cargo::arrival($data),
             ]);
 
             $record->statusChanges()->create([
@@ -159,10 +162,15 @@ class ServiceRecordService
                 throw new ServiceGuardException($blocker);
             }
 
-            $record->fill([...$data, 'complaint' => $data['complaint'] ?? '']);
+            // Kargo alanları yalnız işaretle birlikte (Cargo::arrival) yazılır.
+            $record->fill([...array_diff_key($data, array_flip(['arrival_carrier_id', 'arrival_tracking_number'])), 'complaint' => $data['complaint'] ?? '']);
 
             if (array_key_exists('dropoff_name', $data) && blank($data['dropoff_name'])) {
                 $record->fill(['dropoff_phone' => null, 'dropoff_relation' => null]);
+            }
+
+            if (array_key_exists('arrived_by_cargo', $data)) {
+                $record->fill(Cargo::arrival($data));
             }
             $changes = AttributeChanges::pending($record);
             $record->save();
@@ -220,7 +228,9 @@ class ServiceRecordService
             $now = now();
 
             $delivery = $record->delivery()->create([
-                'recipient_name' => $data['recipient_name'],
+                ...Cargo::delivery($data),
+                // Kargoda alıcı boşsa müşterinin adı.
+                'recipient_name' => filled($data['recipient_name'] ?? null) ? $data['recipient_name'] : (string) $record->customer()->value('title'),
                 'recipient_phone' => $data['recipient_phone'] ?? null,
                 'recipient_relation' => $data['recipient_relation'] ?? null,
                 'note' => $data['note'] ?? null,

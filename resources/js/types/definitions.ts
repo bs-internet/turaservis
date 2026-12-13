@@ -61,6 +61,19 @@ export type Tax = {
     deleted_at?: string | null;
 };
 
+/** Kargo firması; takip bağlantısında {code} takip numarasının yeri. */
+export type Carrier = {
+    id: string;
+    name: string;
+    tracking_url: string | null;
+    status: Status;
+    sort_order: number;
+    deleted_at?: string | null;
+};
+
+/** Servis formlarında seçilen kargo firması. */
+export type CarrierOption = Pick<Carrier, 'id' | 'name' | 'tracking_url'>;
+
 /**
  * Form select'lerinde kullanılan, ilgili tanım kaynağının küçültülmüş
  * "seçenek" görünümleri. Tam tipten türetilir, böylece backend alanı

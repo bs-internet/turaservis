@@ -10,6 +10,7 @@ import { FormField } from '@/components/panel/form';
 import { FormSheet } from '@/components/panel/form-sheet';
 import { InfoRow, Section } from '@/components/panel/page';
 import { AccessoryList } from '@/components/service/accessory-list';
+import { CargoFields, CargoLine } from '@/components/service/cargo-fields';
 import { DiagnosisSection } from '@/components/service/diagnosis-section';
 import { FaultPicker } from '@/components/service/fault-picker';
 import type { FaultOption } from '@/components/service/fault-picker';
@@ -22,12 +23,14 @@ import type { ServiceRecordPageProps } from '@/components/service/record-shell';
 import { ServicePhotos } from '@/components/service/service-photos';
 import type { ServicePhoto } from '@/components/service/service-photos';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Slot } from '@/lib/extensions';
 import { formatDateTime } from '@/lib/format';
 import { index, update } from '@/routes/panel/service';
 import type {
+    CarrierOption,
     CustomFieldDefinition,
     CustomFieldDisplay,
     CustomFieldValues,
@@ -41,9 +44,11 @@ function IntakeSheet({
     damageOptions,
     customFields,
     customFieldValues,
+    carriers,
     onClose,
 }: {
     record: ServiceRecordDetail;
+    carriers: CarrierOption[];
     accessoryOptions: string[];
     faultOptions: FaultOption[];
     damageOptions: FaultOption[];
@@ -51,6 +56,19 @@ function IntakeSheet({
     customFieldValues: CustomFieldValues;
     onClose: () => void;
 }) {
+    // Kayıttaki firma artık pasif / silinmişse yine listede görünür.
+    const carrierOptions =
+        record.arrival?.carrier_id &&
+        !carriers.some((carrier) => carrier.id === record.arrival?.carrier_id)
+            ? [
+                  ...carriers,
+                  {
+                      id: record.arrival.carrier_id,
+                      name: record.arrival.carrier ?? '',
+                      tracking_url: null,
+                  },
+              ]
+            : carriers;
     const form = useForm({
         complaint: record.complaint,
         faults: record.faults,
@@ -58,6 +76,9 @@ function IntakeSheet({
         dropoff_name: record.dropoff?.name ?? '',
         dropoff_phone: record.dropoff?.phone_display ?? '',
         dropoff_relation: record.dropoff?.relation ?? '',
+        arrived_by_cargo: record.arrival != null,
+        arrival_carrier_id: record.arrival?.carrier_id ?? '',
+        arrival_tracking_number: record.arrival?.tracking_number ?? '',
         custom_fields: { ...customFieldValues } as CustomFieldValues,
         accessories: record.accessories ?? [],
         intake_note: record.intake_note ?? '',
@@ -142,7 +163,37 @@ function IntakeSheet({
                     emptyText="Tanımlı hasar yok."
                 />
             </FormField>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+                <Checkbox
+                    checked={form.data.arrived_by_cargo}
+                    onCheckedChange={(value) =>
+                        form.setData('arrived_by_cargo', value === true)
+                    }
+                />
+                Cihaz kargoyla geldi
+            </label>
+            {form.data.arrived_by_cargo && (
+                <CargoFields
+                    idPrefix="arrival"
+                    carriers={carrierOptions}
+                    carrierId={form.data.arrival_carrier_id}
+                    trackingNumber={form.data.arrival_tracking_number}
+                    onCarrierChange={(value) =>
+                        form.setData('arrival_carrier_id', value)
+                    }
+                    onTrackingNumberChange={(value) =>
+                        form.setData('arrival_tracking_number', value)
+                    }
+                    errors={{
+                        carrier: form.errors.arrival_carrier_id,
+                        tracking_number: form.errors.arrival_tracking_number,
+                    }}
+                />
+            )}
+            <div
+                className="grid gap-4 sm:grid-cols-3"
+                hidden={form.data.arrived_by_cargo}
+            >
                 <FormField
                     label="Getiren"
                     htmlFor="dropoff_name"
@@ -315,6 +366,17 @@ export default function ServiceShow({
                                         {record.damages.join(', ')}
                                     </InfoRow>
                                 )}
+                                {record.arrival && (
+                                    <InfoRow label="Geliş">
+                                        <span className="block">
+                                            Kargoyla geldi
+                                        </span>
+                                        {(record.arrival.carrier ||
+                                            record.arrival.tracking_number) && (
+                                            <CargoLine cargo={record.arrival} />
+                                        )}
+                                    </InfoRow>
+                                )}
                                 {record.dropoff && (
                                     <InfoRow label="Getiren">
                                         {[
@@ -395,7 +457,20 @@ export default function ServiceShow({
                         {record.delivery && (
                             <Section title="Teslim">
                                 <dl className="grid gap-x-8 sm:grid-cols-2">
-                                    <InfoRow label="Teslim alan">
+                                    {record.delivery.cargo && (
+                                        <InfoRow label="Kargoyla gönderildi">
+                                            <CargoLine
+                                                cargo={record.delivery.cargo}
+                                            />
+                                        </InfoRow>
+                                    )}
+                                    <InfoRow
+                                        label={
+                                            record.delivery.cargo
+                                                ? 'Alıcı'
+                                                : 'Teslim alan'
+                                        }
+                                    >
                                         {record.delivery.recipient_name}
                                         {record.delivery.recipient_relation &&
                                             ` (${record.delivery.recipient_relation})`}
@@ -453,6 +528,7 @@ export default function ServiceShow({
                     damageOptions={damageOptions}
                     customFields={customFields}
                     customFieldValues={customFieldValues}
+                    carriers={shell.carriers ?? []}
                     onClose={() => setEditing(false)}
                 />
             )}

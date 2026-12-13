@@ -32,6 +32,7 @@ use App\Support\Options\FormOptions;
 use App\Support\Phone\PhoneNumber;
 use App\Support\Registry\ExtensionRegistry;
 use App\Support\Service\Accessories;
+use App\Support\Service\Cargo;
 use App\Support\Service\DeliveryChecks;
 use App\Support\Service\Faults;
 use App\Support\Service\PriceList;
@@ -147,6 +148,8 @@ class ServiceRecordsController extends Controller
             'selectedCustomer' => $customer === null ? null : $this->customerOption($customer),
             'customerTypes' => FormOptions::customerTypes(),
             'categories' => FormOptions::categories(),
+            // Kargoyla gelen cihazda seçilen firmalar.
+            'carriers' => Cargo::options(),
             'brands' => FormOptions::brands(),
             // Partial reload (seri no / müşteri araması) öneri listesini istemez.
             'accessoryOptions' => fn (): array => Accessories::suggestions(),

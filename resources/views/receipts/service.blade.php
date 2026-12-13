@@ -115,6 +115,13 @@
             </div>
         @endif
 
+        @if ($doc['arrival'] ?? null)
+            <div class="block">
+                <h2>Geliş</h2>
+                <div>Cihaz kargoyla geldi{{ $doc['arrival']['carrier'] ? ': '.$doc['arrival']['carrier'] : '' }}@if ($doc['arrival']['tracking_number']) · takip no {{ $doc['arrival']['tracking_number'] }}@endif</div>
+            </div>
+        @endif
+
         @if ($doc['dropoff'] ?? null)
             <div class="block">
                 <h2>Cihazı getiren</h2>
@@ -181,7 +188,12 @@
         @if ($doc['kind'] === 'delivery' && $doc['delivery'])
             <div class="block">
                 <h2>Teslim</h2>
+                @if ($doc['delivery']['cargo'] ?? null)
+                <div>Kargo ile gönderim: <strong>{{ $doc['delivery']['cargo']['carrier'] }}</strong> · takip no {{ $doc['delivery']['cargo']['tracking_number'] }}</div>
+                <div>Alıcı: {{ $doc['delivery']['recipient_name'] }}</div>
+                @else
                 <div>Teslim alan: <strong>{{ $doc['delivery']['recipient_name'] }}</strong>@if ($doc['delivery']['recipient_relation']) ({{ $doc['delivery']['recipient_relation'] }})@endif</div>
+                @endif
                 <div>Tarih: {{ $date($doc['delivery']['delivered_at']) }}</div>
             </div>
         @endif

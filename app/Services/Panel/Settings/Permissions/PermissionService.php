@@ -354,6 +354,7 @@ class PermissionService
         'languages' => 'Diller',
         'statuses' => 'Servis Durumları',
         'taxes' => 'Vergi Oranları',
+        'carriers' => 'Kargo Firmaları',
         'faults' => 'Tanımlı Arızalar',
         'damages' => 'Tanımlı Hasarlar',
         'checks' => 'Teslim Öncesi Kontrol',

@@ -9,6 +9,19 @@
 **Durum:** {{ $doc['status']['name'] }}
 </x-mail::panel>
 
+@if ($kind === 'delivered' && ($doc['delivery']['cargo'] ?? null))
+<x-mail::panel>
+**Kargo firması:** {{ $doc['delivery']['cargo']['carrier'] }}<br>
+**Takip numarası:** {{ $doc['delivery']['cargo']['tracking_number'] }}
+</x-mail::panel>
+
+@if ($doc['delivery']['cargo']['tracking_url'])
+<x-mail::button :url="$doc['delivery']['cargo']['tracking_url']" color="success">
+Kargoyu takip et
+</x-mail::button>
+@endif
+
+@endif
 @if ($kind !== 'received' && ($doc['diagnosis'] ?? null))
 **Arıza tespiti:** {{ $doc['diagnosis']['finding'] }}
 @if ($doc['diagnosis']['work'])

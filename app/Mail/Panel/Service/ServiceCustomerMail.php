@@ -30,7 +30,7 @@ class ServiceCustomerMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: BusinessProfile::toArray()['name'].' — '.ServiceCustomerNotification::title($this->kind, $this->record->number),
+            subject: BusinessProfile::toArray()['name'].' — '.ServiceCustomerNotification::title($this->kind, $this->record->number, ServiceCustomerNotification::shipped($this->record, $this->kind)),
         );
     }
 
@@ -48,7 +48,7 @@ class ServiceCustomerMail extends Mailable
                 'user' => $this->user,
                 'kind' => $this->kind,
                 'doc' => $doc,
-                'summary' => ServiceCustomerNotification::summary($this->kind),
+                'summary' => ServiceCustomerNotification::summary($this->kind, ServiceCustomerNotification::shipped($this->record, $this->kind)),
                 // Üyeliği açık müşteri üye alanına, diğeri takip sayfasına gider.
                 'trackingUrl' => ServiceAppLink::url($this->record, $this->user),
                 // Takip sayfası fişteki şifreyi ister; üye alanı oturumla açılır.

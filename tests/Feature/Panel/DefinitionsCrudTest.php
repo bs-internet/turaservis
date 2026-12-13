@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\Status;
+use App\Models\Carrier;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\Currency;
@@ -331,6 +332,30 @@ dataset('definition cases', [
         'update_payload' => fn () => [
             'name' => 'KDV %1 Updated',
             'rate' => 1,
+            'status' => Status::Active->value,
+        ],
+    ]],
+    'carrier' => [[
+        'model' => Carrier::class,
+        'log_name' => 'carrier',
+        'context' => fn () => [],
+        'lookup' => fn () => ['name' => 'Deneme Kargo'],
+        'updated_field' => 'name',
+        'updated_value' => 'Deneme Kargo Updated',
+        'store_route' => fn () => route('panel.tools.definitions.carriers.store'),
+        'update_route' => fn (array $context, Carrier $carrier) => route('panel.tools.definitions.carriers.update', $carrier),
+        'status_route' => fn (array $context, Carrier $carrier) => route('panel.tools.definitions.carriers.status', $carrier),
+        'destroy_route' => fn (array $context, Carrier $carrier) => route('panel.tools.definitions.carriers.destroy', $carrier),
+        'restore_route' => fn (array $context, Carrier $carrier) => route('panel.tools.definitions.carriers.restore', $carrier),
+        'force_delete_route' => fn (array $context, Carrier $carrier) => route('panel.tools.definitions.carriers.force-delete', $carrier),
+        'store_payload' => fn () => [
+            'name' => 'Deneme Kargo',
+            'tracking_url' => 'https://kargo.example/takip?no={code}',
+            'status' => Status::Active->value,
+        ],
+        'update_payload' => fn () => [
+            'name' => 'Deneme Kargo Updated',
+            'tracking_url' => 'https://kargo.example/takip?no={code}',
             'status' => Status::Active->value,
         ],
     ]],

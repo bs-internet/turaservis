@@ -58,6 +58,13 @@ class ServiceRecordResource extends JsonResource
                 'phone_display' => PhoneNumber::format($this->dropoff_phone),
                 'relation' => $this->dropoff_relation,
             ],
+            // Kargoyla geldiyse (firma adı dondurulmuş, takip no isteğe bağlı).
+            'arrival' => $this->arrived_by_cargo ? [
+                'carrier_id' => $this->arrival_carrier_id,
+                'carrier' => $this->arrival_carrier_name,
+                'tracking_number' => $this->arrival_tracking_number,
+                'tracking_url' => $this->relationLoaded('arrivalCarrier') ? $this->arrivalTrackingLink() : null,
+            ] : null,
             'accessories' => $this->accessories,
             // Takip sayfasının şifresi (yalnız panel; müşteriye fişte verilir).
             'tracking_code' => $this->tracking_code,
@@ -127,6 +134,12 @@ class ServiceRecordResource extends JsonResource
                 'delivered_by' => $this->delivery->deliverer?->name,
                 'delivered_at' => $this->delivery->delivered_at,
                 'note' => $this->delivery->note,
+                'cargo' => $this->delivery->byCargo() ? [
+                    'carrier_id' => $this->delivery->carrier_id,
+                    'carrier' => $this->delivery->carrier_name,
+                    'tracking_number' => $this->delivery->tracking_number,
+                    'tracking_url' => $this->delivery->relationLoaded('carrier') ? $this->delivery->trackingLink() : null,
+                ] : null,
             ]),
         ];
     }

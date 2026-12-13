@@ -46,7 +46,7 @@ test('the panel menu has a lone dashboard, a devices group and grouped tools', f
         ->and(array_values(array_intersect(array_keys($menu['platform']['items']), $platform = ['Servis Kayıt', 'Servisler', 'Müşteriler', 'Raporlar'])))->toBe($platform)
         ->and($menu['equipment']['label'])->toBe('Cihazlar')
         ->and(array_keys($menu['equipment']['items']))->toBe(['Cihazlar', 'Kategoriler', 'Markalar', 'Aksesuarlar'])
-        ->and($menu['settings']['items']['Tanımlamalar'])->toBe(['Genel Bakış', 'Bölgeler', 'Diller', 'Para Birimleri', 'Vergi Oranları'])
+        ->and($menu['settings']['items']['Tanımlamalar'])->toBe(['Genel Bakış', 'Bölgeler', 'Diller', 'Para Birimleri', 'Vergi Oranları', 'Kargo Firmaları'])
         // Kurulu bir modül Servis Tanımları'na kendi sayfasını ekleyebilir: çekirdeğinkiler sırasıyla durur.
         ->and(array_values(array_intersect($menu['settings']['items']['Servis Tanımları'], $core = ['Genel Bakış', 'Servis Ayarları', 'Tanımlı Arızalar', 'Tanımlı Hasarlar', 'Özel Alanlar', 'Servis Durumları'])))->toBe($core)
         ->and($menu['settings']['items']['Sistem Araçları'])->toBe(['Genel Bakış', 'Etkinlik Kayıtları', 'Önbellek Yönetimi', 'Eklentiler'])

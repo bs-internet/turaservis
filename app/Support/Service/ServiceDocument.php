@@ -46,7 +46,7 @@ final class ServiceDocument
             'equipment.brand:id,name',
             'equipment.category.parent:id,name',
             'items',
-            'delivery',
+            'delivery.carrier',
             'diagnosis',
         ]);
 
@@ -104,6 +104,11 @@ final class ServiceDocument
             'faults' => Faults::line($record->faults),
             // Cihazın kabuldeki hâli (tanımlı hasarlar).
             'damages' => Faults::line($record->damages),
+            // Cihaz kargoyla geldiyse (firma ve takip no isteğe bağlı).
+            'arrival' => $record->arrived_by_cargo ? [
+                'carrier' => $record->arrival_carrier_name,
+                'tracking_number' => $record->arrival_tracking_number,
+            ] : null,
             // Cihazı getiren (müşteri değilse); takip sayfasında yok.
             'dropoff' => $kind === self::TRACKING || blank($record->dropoff_name) ? null : [
                 'name' => $record->dropoff_name,
@@ -137,6 +142,12 @@ final class ServiceDocument
                 'recipient_name' => $kind === self::TRACKING ? null : $record->delivery->recipient_name,
                 'recipient_relation' => $record->delivery->recipient_relation,
                 'delivered_at' => $record->delivery->delivered_at?->toIso8601String(),
+                // Kargoyla gönderildiyse firma, takip no ve takip bağlantısı.
+                'cargo' => $record->delivery->byCargo() ? [
+                    'carrier' => $record->delivery->carrier_name,
+                    'tracking_number' => $record->delivery->tracking_number,
+                    'tracking_url' => $record->delivery->trackingLink(),
+                ] : null,
             ],
             'sections' => [
                 ...($custom === [] ? [] : [['title' => 'Ek bilgiler', 'rows' => $custom, 'text' => null]]),

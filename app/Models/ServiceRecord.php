@@ -36,6 +36,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $dropoff_name
  * @property string|null $dropoff_phone
  * @property string|null $dropoff_relation
+ * @property bool $arrived_by_cargo
+ * @property string|null $arrival_carrier_id
+ * @property string|null $arrival_carrier_name
+ * @property string|null $arrival_tracking_number
  * @property string|null $tracking_code
  * @property list<string>|null $accessories
  * @property string|null $intake_note
@@ -62,6 +66,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'dropoff_name',
     'dropoff_phone',
     'dropoff_relation',
+    'arrived_by_cargo',
+    'arrival_carrier_id',
+    'arrival_carrier_name',
+    'arrival_tracking_number',
     'accessories',
     'tracking_code',
     'intake_note',
@@ -86,6 +94,7 @@ class ServiceRecord extends Model
             'accessories' => 'array',
             'faults' => 'array',
             'damages' => 'array',
+            'arrived_by_cargo' => 'boolean',
             'tracking_code' => 'encrypted',
             'received_at' => 'immutable_datetime',
             'delivered_at' => 'immutable_datetime',
@@ -122,6 +131,18 @@ class ServiceRecord extends Model
     public function receiver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'received_by');
+    }
+
+    /** Cihaz kargoyla geldiyse firması (silinmiş olsa da). */
+    public function arrivalCarrier(): BelongsTo
+    {
+        return $this->belongsTo(Carrier::class, 'arrival_carrier_id')->withTrashed();
+    }
+
+    /** Geliş kargosunun takip bağlantısı (firma ve numara varsa). */
+    public function arrivalTrackingLink(): ?string
+    {
+        return $this->arrived_by_cargo ? $this->arrivalCarrier?->trackingLink($this->arrival_tracking_number) : null;
     }
 
     /** @return HasMany<ServiceItem, $this> */

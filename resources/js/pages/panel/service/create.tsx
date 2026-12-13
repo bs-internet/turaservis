@@ -23,6 +23,7 @@ import { CustomFieldInputs } from '@/components/panel/custom-fields';
 import { FormField, SelectInput } from '@/components/panel/form';
 import { Page } from '@/components/panel/page';
 import { AccessoryList } from '@/components/service/accessory-list';
+import { CargoFields } from '@/components/service/cargo-fields';
 import { FaultPicker } from '@/components/service/fault-picker';
 import type { FaultOption } from '@/components/service/fault-picker';
 import { PhotoPicker } from '@/components/service/photo-picker';
@@ -37,6 +38,7 @@ import { useQuickCatalog } from '@/lib/quick-catalog';
 import { cn } from '@/lib/utils';
 import { create, show, store } from '@/routes/panel/service';
 import type {
+    CarrierOption,
     CustomFieldDefinition,
     CustomFieldValues,
     CustomerType,
@@ -86,6 +88,8 @@ type Props = {
         equipment: CustomFieldDefinition[];
         customer: CustomFieldDefinition[];
     };
+    /** Kargoyla gelen cihazda seçilen firmalar (Tanımlamalar → Kargo Firmaları). */
+    carriers: CarrierOption[];
     /** Modüllerin kabul alanlarına verisi (`service.intake.values`): anahtar = modül. */
     intakeExtensions: Record<string, unknown>;
 };
@@ -120,6 +124,10 @@ type IntakeForm = {
     dropoff_name: string;
     dropoff_phone: string;
     dropoff_relation: string;
+    /** Cihaz kargoyla geldiyse: firma ve takip no (isteğe bağlı). */
+    arrived_by_cargo: boolean;
+    arrival_carrier_id: string;
+    arrival_tracking_number: string;
     /** Özel alanlar; yeni cihaz / müşteri alanları gönderilirken onların içine konur. */
     custom_fields: CustomFieldValues;
     equipment_custom_fields: CustomFieldValues;
@@ -357,6 +365,7 @@ function IntakeWizard({
     damageOptions,
     customFields,
     intakeExtensions,
+    carriers,
 }: Props) {
     // Okutulan seri noyla gelindiyse: tam eşleşen cihaz seçili başlar; hiç
     // sonuç yoksa (ve cihaz serviste değilse) yeni cihaz formu açık başlar.
@@ -414,6 +423,9 @@ function IntakeWizard({
         dropoff_name: '',
         dropoff_phone: '',
         dropoff_relation: '',
+        arrived_by_cargo: false,
+        arrival_carrier_id: '',
+        arrival_tracking_number: '',
         custom_fields: {},
         equipment_custom_fields: {},
         customer_custom_fields: {},
@@ -595,11 +607,20 @@ function IntakeWizard({
                       complaint: data.complaint,
                       faults: data.faults,
                       damages: data.damages,
-                      ...(otherDropoff
+                      ...(otherDropoff && !data.arrived_by_cargo
                           ? {
                                 dropoff_name: data.dropoff_name || null,
                                 dropoff_phone: data.dropoff_phone || null,
                                 dropoff_relation: data.dropoff_relation || null,
+                            }
+                          : {}),
+                      ...(data.arrived_by_cargo
+                          ? {
+                                arrived_by_cargo: 1,
+                                arrival_carrier_id:
+                                    data.arrival_carrier_id || null,
+                                arrival_tracking_number:
+                                    data.arrival_tracking_number || null,
                             }
                           : {}),
                       accessories: data.accessories,
@@ -627,11 +648,20 @@ function IntakeWizard({
                       complaint: data.complaint,
                       faults: data.faults,
                       damages: data.damages,
-                      ...(otherDropoff
+                      ...(otherDropoff && !data.arrived_by_cargo
                           ? {
                                 dropoff_name: data.dropoff_name || null,
                                 dropoff_phone: data.dropoff_phone || null,
                                 dropoff_relation: data.dropoff_relation || null,
+                            }
+                          : {}),
+                      ...(data.arrived_by_cargo
+                          ? {
+                                arrived_by_cargo: 1,
+                                arrival_carrier_id:
+                                    data.arrival_carrier_id || null,
+                                arrival_tracking_number:
+                                    data.arrival_tracking_number || null,
                             }
                           : {}),
                       accessories: data.accessories,
@@ -1387,14 +1417,43 @@ function IntakeWizard({
                 <div className="flex flex-col gap-3 md:col-span-2">
                     <label className="flex cursor-pointer items-center gap-2.5 text-sm">
                         <Checkbox
-                            checked={otherDropoff}
+                            checked={form.data.arrived_by_cargo}
                             onCheckedChange={(value) =>
-                                setOtherDropoff(value === true)
+                                form.setData('arrived_by_cargo', value === true)
                             }
                         />
-                        Cihazı müşteri dışında biri getirdi
+                        Cihaz kargoyla geldi
                     </label>
-                    {otherDropoff && (
+                    {form.data.arrived_by_cargo && (
+                        <CargoFields
+                            idPrefix="arrival"
+                            carriers={carriers}
+                            carrierId={form.data.arrival_carrier_id}
+                            trackingNumber={form.data.arrival_tracking_number}
+                            onCarrierChange={(value) =>
+                                form.setData('arrival_carrier_id', value)
+                            }
+                            onTrackingNumberChange={(value) =>
+                                form.setData('arrival_tracking_number', value)
+                            }
+                            errors={{
+                                carrier: errors.arrival_carrier_id,
+                                tracking_number: errors.arrival_tracking_number,
+                            }}
+                        />
+                    )}
+                    {!form.data.arrived_by_cargo && (
+                        <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+                            <Checkbox
+                                checked={otherDropoff}
+                                onCheckedChange={(value) =>
+                                    setOtherDropoff(value === true)
+                                }
+                            />
+                            Cihazı müşteri dışında biri getirdi
+                        </label>
+                    )}
+                    {otherDropoff && !form.data.arrived_by_cargo && (
                         <div className="grid gap-4 sm:grid-cols-3">
                             <FormField
                                 label="Getiren"

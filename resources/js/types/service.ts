@@ -102,6 +102,14 @@ export type ServicePayment = {
     note: string | null;
 };
 
+/** Kargo gönderisi: firma, takip no ve (firmanın şablonu varsa) takip bağlantısı. */
+export type ServiceCargo = {
+    carrier_id?: string | null;
+    carrier: string | null;
+    tracking_number: string | null;
+    tracking_url?: string | null;
+};
+
 export type ServiceRecordListItem = {
     id: string;
     number: string;
@@ -137,6 +145,8 @@ export type ServiceRecordListItem = {
         phone_display: string | null;
         relation: string | null;
     } | null;
+    /** Cihaz kargoyla geldiyse: firma (adı dondurulmuş) ve takip no. */
+    arrival?: ServiceCargo | null;
     /** Takip sayfasının şifresi (kabul fişinde yazar). */
     tracking_code?: string | null;
     /** Kabulde bırakılan aksesuarlar (ad listesi). */
@@ -194,6 +204,8 @@ export type ServiceRecordDetail = ServiceRecordListItem & {
         delivered_by: string | null;
         delivered_at: string;
         note: string | null;
+        /** Kargoyla gönderildiyse firma, takip no ve takip bağlantısı. */
+        cargo: ServiceCargo | null;
     } | null;
 };
 
@@ -248,6 +260,8 @@ export type ServiceDocument = {
     faults: string | null;
     /** Kabuldeki hasarlar, virgülle. */
     damages: string | null;
+    /** Cihaz kargoyla geldiyse (firma ve takip no isteğe bağlı). */
+    arrival: ServiceCargo | null;
     /** Cihazı getiren (müşteri değilse); takip sayfasında null. */
     dropoff: {
         name: string;
@@ -277,6 +291,8 @@ export type ServiceDocument = {
         recipient_name: string | null;
         recipient_relation: string | null;
         delivered_at: string | null;
+        /** Kargoyla gönderildiyse firma, takip no ve takip bağlantısı. */
+        cargo: ServiceCargo | null;
     } | null;
     sections: ServiceDocumentSection[];
 };
