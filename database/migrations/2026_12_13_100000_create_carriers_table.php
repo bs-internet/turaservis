@@ -33,7 +33,6 @@ return new class extends Migration
             ['Aras Kargo', 'https://kargotakip.araskargo.com.tr/mainpage.aspx?code={code}'],
             ['MNG Kargo', 'https://www.mngkargo.com.tr/gonderitakip/{code}'],
             ['PTT Kargo', 'https://gonderitakip.ptt.gov.tr/Track/Verify?q={code}'],
-            ['Sürat Kargo', null],
         ];
 
         foreach ($carriers as $index => [$name, $trackingUrl]) {
