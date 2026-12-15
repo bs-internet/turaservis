@@ -19,7 +19,7 @@ export type InstalledModule = {
     required_by: string[];
 };
 
-/** Tanıtılan modül (market.turaservis.com/modules.json listesi). */
+/** Tanıtılan modül (turaservis.com/eklentiler.json listesi). */
 export type CatalogModule = {
     key: string;
     name: string;

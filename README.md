@@ -6,7 +6,7 @@ teslim edersiniz; müşteriniz cihazının durumunu takip sayfasından ya da ken
 hesabından izler.
 
 [turaservis.com](https://turaservis.com) · [Yardım](https://yardim.turaservis.com) ·
-[API belgesi](https://api.turaservis.com) · [Eklentiler](https://market.turaservis.com) ·
+[API belgesi](https://api.turaservis.com) · [Eklentiler](https://turaservis.com/eklentiler.html) ·
 Geliştiren: BS İnternet Hizmetleri
 
 ## Neler yapar
@@ -61,7 +61,7 @@ ayrı paket olarak dağıtılan eklentilerle gelir:
 
 Eklentiler birbirini tanır ve birlikte daha iyi çalışır; biri kurulu değilse diğeri kendi başına
 çalışır. Kurulu sistemde **Sistem Araçları → Eklentiler** ekranında listelenir, açılıp kapatılır.
-Eklenti listesi ve fiyatlar: [market.turaservis.com](https://market.turaservis.com)
+Eklenti listesi: [turaservis.com/eklentiler.html](https://turaservis.com/eklentiler.html)
 
 ## Gereksinimler
 

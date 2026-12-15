@@ -19,8 +19,8 @@ use Throwable;
  */
 final class ModuleCatalog
 {
-    /** Ek modül listesi (market.turaservis.com). Biçim: `[{"key", "name", "description", "url"}, …]`. */
-    public const URL = 'https://market.turaservis.com/modules.json';
+    /** Ek modül listesi (turaservis.com/eklentiler.json). Biçim: `[{"key", "name", "description", "url"}, …]`. */
+    public const URL = 'https://turaservis.com/eklentiler.json';
 
     /** Son başarılı uzak liste (bağlantı yokken gösterilir). */
     public const LAST_KEY = 'turaservis.module_catalog.last';
