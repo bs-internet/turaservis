@@ -12,6 +12,7 @@ use App\Models\Payment;
 use App\Models\ServiceRecord;
 use App\Support\Phone\PhoneNumber;
 use App\Support\Registry\ExtensionRegistry;
+use App\Support\Service\ItemAnnotations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -39,7 +40,7 @@ final class Reports
         $records = fn (): Builder => $this->records($request);
         $between = [$period->from, $period->to];
 
-        $delivered = $records()->whereBetween('delivered_at', $between)->get(['id', 'total', 'subtotal', 'received_at', 'delivered_at']);
+        $delivered = $records()->whereBetween('delivered_at', $between)->get(['id', 'total', 'subtotal', 'payable_amount', 'received_at', 'delivered_at']);
         $days = $delivered->map(fn (ServiceRecord $record): float => $record->received_at !== null && $record->delivered_at !== null
             ? $record->received_at->diffInMinutes($record->delivered_at) / 1440
             : 0.0);
@@ -52,8 +53,9 @@ final class Reports
                 'received' => $received->count(),
                 'delivered' => $delivered->count(),
                 'cancelled' => $records()->whereBetween('cancelled_at', $between)->count(),
-                'revenue' => (int) $delivered->sum('total'),
-                'revenue_net' => (int) $delivered->sum('subtotal'),
+                // Ciro = müşterinin ödeyeceği (ücretsiz kalemler, ör. garanti, düşülür).
+                'revenue' => (int) $delivered->sum(fn (ServiceRecord $record): int => $record->payable()),
+                'revenue_net' => (int) $delivered->sum(fn (ServiceRecord $record): int => $this->payableNet($record)),
                 'collected' => array_sum(array_column($methods, 'amount')),
                 'average_days' => $days->isEmpty() ? null : round((float) $days->avg(), 1),
                 'open' => $records()->open()->count(),
@@ -64,6 +66,26 @@ final class Reports
             'categories' => $this->distribution($received, 'equipment_category_id'),
             'brands' => $this->distribution($received, 'equipment_brand_id'),
         ];
+    }
+
+    /**
+     * Müşterinin ödeyeceğinin KDV hariç kısmı: ücretsiz kalemlerin (kalem
+     * notu `free`) ara toplamı düşülür. Düşülen tutar ücretsiz kaleme
+     * bağlanamıyorsa kaydın KDV oranıyla orantılanır.
+     */
+    private function payableNet(ServiceRecord $record): int
+    {
+        if ($record->payable() >= $record->total) {
+            return $record->subtotal;
+        }
+
+        $free = array_keys(array_filter(ItemAnnotations::for($record), fn (array $annotation): bool => $annotation['free']));
+
+        if ($free === []) {
+            return $record->total > 0 ? (int) round($record->subtotal * $record->payable() / $record->total) : 0;
+        }
+
+        return max(0, $record->subtotal - (int) $record->items()->whereIn('id', $free)->sum('line_subtotal'));
     }
 
     /**

@@ -87,6 +87,21 @@ test('the customer document writes the free item as zero and shows the deduction
         ->assertSee(ItemAnnotations::FREE_LABEL);
 });
 
+test('revenue counts what the customer pays, without the free items', function () {
+    $this->patch(route('panel.service.status', $this->record), ['status' => 'ready'])->assertSessionHasNoErrors();
+    $this->post(route('panel.service.deliver', $this->record), [
+        'recipient_name' => 'Ayşe', 'payment_amount' => '100', 'payment_method' => 'cash',
+    ])->assertSessionHasNoErrors();
+
+    $this->get(route('panel.reports.overview'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('stats.delivered', 1)
+            ->where('stats.revenue', 10000)
+            ->where('stats.revenue_net', 10000)
+            ->where('stats.collected', 10000)
+            ->where('stats.receivable', 0));
+});
+
 test('without annotations nothing changes', function () {
     hooks()->filter(ItemAnnotations::HOOK, fn (): array => []);
 

@@ -59,7 +59,7 @@ export default function ReportsOverview({
                     <StatTile
                         title="Ciro"
                         value={formatMinor(stats.revenue)}
-                        hint={`KDV hariç ${formatMinor(stats.revenue_net)} · teslim edilenler`}
+                        hint={`KDV hariç ${formatMinor(stats.revenue_net)} · teslim edilenlerden müşteriye düşen`}
                     />
                     <StatTile
                         title="Tahsilat"
