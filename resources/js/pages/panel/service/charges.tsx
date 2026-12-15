@@ -23,6 +23,7 @@ import {
 import { FormExtensionSlot } from '@/lib/extensions';
 import type { ExtensionValues } from '@/lib/extensions';
 import { formatMinor, inputToMinor, minorToInput } from '@/lib/money';
+import { cn } from '@/lib/utils';
 import { index } from '@/routes/panel/service';
 import {
     destroy as destroyItem,
@@ -372,6 +373,8 @@ export default function ServiceCharges({
                                                     </div>
                                                     <div className="text-xs text-muted-foreground">
                                                         {item.type_label}
+                                                        {item.note &&
+                                                            ` · ${item.note}`}
                                                     </div>
                                                 </TableCell>
                                                 <TableCell className="text-right tabular-nums">
@@ -387,7 +390,13 @@ export default function ServiceCharges({
                                                 <TableCell className="text-right text-muted-foreground tabular-nums">
                                                     %{Number(item.tax_rate)}
                                                 </TableCell>
-                                                <TableCell className="text-right font-medium tabular-nums">
+                                                <TableCell
+                                                    className={cn(
+                                                        'text-right font-medium tabular-nums',
+                                                        item.free &&
+                                                            'text-muted-foreground line-through',
+                                                    )}
+                                                >
                                                     {formatMinor(
                                                         item.line_total,
                                                     )}
@@ -427,6 +436,39 @@ export default function ServiceCharges({
                                             </TableCell>
                                             {editable && <TableCell />}
                                         </TableRow>
+                                        {record.deduction && (
+                                            <>
+                                                <TableRow>
+                                                    <TableCell
+                                                        colSpan={4}
+                                                        className="text-right font-normal text-muted-foreground"
+                                                    >
+                                                        {record.deduction.label}
+                                                    </TableCell>
+                                                    <TableCell className="text-right font-normal text-muted-foreground tabular-nums">
+                                                        {formatMinor(
+                                                            -record.deduction
+                                                                .amount,
+                                                        )}
+                                                    </TableCell>
+                                                    {editable && <TableCell />}
+                                                </TableRow>
+                                                <TableRow>
+                                                    <TableCell
+                                                        colSpan={4}
+                                                        className="text-right"
+                                                    >
+                                                        Müşterinin ödeyeceği
+                                                    </TableCell>
+                                                    <TableCell className="text-right tabular-nums">
+                                                        {formatMinor(
+                                                            record.payable,
+                                                        )}
+                                                    </TableCell>
+                                                    {editable && <TableCell />}
+                                                </TableRow>
+                                            </>
+                                        )}
                                     </TableFooter>
                                 </Table>
                             )}

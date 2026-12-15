@@ -158,7 +158,7 @@
                     @foreach ($doc['items'] as $item)
                         <tr>
                             <td>{{ $item['type'] }}</td>
-                            <td>{{ $item['description'] }}</td>
+                            <td>{{ $item['description'] }}@if ($item['note'] ?? null)<br><small>{{ $item['note'] }}</small>@endif</td>
                             <td class="num">{{ $item['quantity'] }}</td>
                             <td class="num">%{{ $item['tax_rate'] }}</td>
                             <td class="num">{{ $item['line_total'] }}</td>
@@ -169,6 +169,9 @@
             <table class="totals">
                 <tr><td>Ara toplam (KDV hariç)</td><td class="num">{{ $doc['totals']['subtotal'] }}</td></tr>
                 <tr><td>KDV</td><td class="num">{{ $doc['totals']['tax_total'] }}</td></tr>
+                @if ($doc['totals']['deduction'] ?? null)
+                    <tr><td>{{ $doc['totals']['deduction']['label'] }}</td><td class="num">{{ $doc['totals']['deduction']['amount'] }}</td></tr>
+                @endif
                 <tr class="strong"><td>Toplam</td><td class="num">{{ $doc['totals']['total'] }}</td></tr>
                 <tr><td>Ödenen</td><td class="num">{{ $doc['totals']['paid'] }}</td></tr>
                 @if ($doc['totals']['has_balance'])

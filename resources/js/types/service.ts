@@ -90,7 +90,14 @@ export type ServiceItem = {
     line_subtotal: number;
     line_tax: number;
     line_total: number;
+    /** Modülün kaleme düştüğü not (ör. "Garanti kapsamında"). */
+    note: string | null;
+    /** Müşteriye ücretsiz kalem (ödenecek tutara girmez). */
+    free: boolean;
 };
+
+/** Toplamdan düşülen (ücretsiz kalemler); ödenecek = toplam ise null. */
+export type ServiceDeduction = { label: string; amount: number } | null;
 
 export type ServicePayment = {
     id: string;
@@ -179,6 +186,7 @@ export type ServiceDiagnosis = {
 export type ServiceRecordDetail = ServiceRecordListItem & {
     received_by: string | null;
     items: ServiceItem[];
+    deduction: ServiceDeduction;
     payments: ServicePayment[];
     notes: {
         id: string;
@@ -275,6 +283,8 @@ export type ServiceDocument = {
     items: {
         type: string;
         description: string;
+        note: string | null;
+        free: boolean;
         quantity: string;
         tax_rate: string;
         line_total: string;
@@ -282,6 +292,9 @@ export type ServiceDocument = {
     totals: {
         subtotal: string;
         tax_total: string;
+        /** Toplamdan düşülen satır (biçimli, eksi). */
+        deduction: { label: string; amount: string } | null;
+        /** Ödenecek tutar. */
         total: string;
         paid: string;
         balance: string;

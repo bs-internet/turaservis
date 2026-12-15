@@ -6,6 +6,7 @@ namespace App\Http\Resources\Panel\Service;
 
 use App\Models\ServiceRecord;
 use App\Support\Phone\PhoneNumber;
+use App\Support\Service\ItemAnnotations;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,6 +18,19 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class ServiceRecordResource extends JsonResource
 {
+    /** @var array<string, array{label: string, free: bool}>|null */
+    private ?array $annotations = null;
+
+    /**
+     * Kalem notları, kayıt başına bir kez.
+     *
+     * @return array<string, array{label: string, free: bool}>
+     */
+    private function annotations(): array
+    {
+        return $this->annotations ??= ItemAnnotations::for($this->resource);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -80,6 +94,8 @@ class ServiceRecordResource extends JsonResource
             'payable' => $this->payable(),
             'paid_total' => $this->paid_total,
             'balance' => $this->balance(),
+            // Toplamdan düşülen (ücretsiz kalemler); ödenecek = toplam ise null.
+            'deduction' => $this->whenLoaded('items', fn (): ?array => ItemAnnotations::deduction($this->resource, $this->annotations())),
             'items' => $this->whenLoaded('items', fn () => $this->items->map(fn ($item): array => [
                 'id' => $item->id,
                 'price_item_id' => $item->price_item_id,
@@ -92,6 +108,9 @@ class ServiceRecordResource extends JsonResource
                 'line_subtotal' => $item->line_subtotal,
                 'line_tax' => $item->line_tax,
                 'line_total' => $item->line_total,
+                // Modül notu (service.items.annotations), ör. "Garanti kapsamında".
+                'note' => $this->annotations()[$item->id]['label'] ?? null,
+                'free' => $this->annotations()[$item->id]['free'] ?? false,
             ])->all()),
             'payments' => $this->whenLoaded('payments', fn () => $this->payments->map(fn ($payment): array => [
                 'id' => $payment->id,

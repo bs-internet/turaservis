@@ -154,6 +154,11 @@ export function ServiceDocumentView({
                                             ? ` × ${item.quantity}`
                                             : ''}
                                     </span>
+                                    {item.note && (
+                                        <span className="block text-xs text-muted-foreground">
+                                            {item.note}
+                                        </span>
+                                    )}
                                 </span>
                                 <span className="tabular-nums">
                                     {item.line_total}
@@ -162,6 +167,11 @@ export function ServiceDocumentView({
                         ))}
                     </ul>
                     <div className="mt-2 border-t pt-2">
+                        {doc.totals.deduction && (
+                            <Row label={doc.totals.deduction.label}>
+                                {doc.totals.deduction.amount}
+                            </Row>
+                        )}
                         <Row label="Toplam (KDV dahil)">{doc.totals.total}</Row>
                         <Row label="Ödenen">{doc.totals.paid}</Row>
                         {doc.totals.has_balance && (

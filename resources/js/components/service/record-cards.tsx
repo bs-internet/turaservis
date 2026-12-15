@@ -12,6 +12,15 @@ export function ServiceTotalsCard({ record }: { record: ServiceRecordDetail }) {
     const rows: [string, number][] = [
         ['Ara toplam', record.subtotal],
         ['KDV', record.tax_total],
+        // Ücretsiz kalemler (modül notu); "Toplam" ödenecek tutardır.
+        ...(record.deduction
+            ? [
+                  [record.deduction.label, -record.deduction.amount] as [
+                      string,
+                      number,
+                  ],
+              ]
+            : []),
     ];
 
     return (

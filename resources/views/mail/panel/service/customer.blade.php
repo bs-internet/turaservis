@@ -35,8 +35,11 @@ Kargoyu takip et
 | İşlem | Tutar |
 |:------|------:|
 @foreach ($doc['items'] as $item)
-| {{ $item['description'] }} | {{ $item['line_total'] }} |
+| {{ $item['description'] }}@if ($item['note'] ?? null) ({{ $item['note'] }})@endif | {{ $item['line_total'] }} |
 @endforeach
+@if ($doc['totals']['deduction'] ?? null)
+| {{ $doc['totals']['deduction']['label'] }} | {{ $doc['totals']['deduction']['amount'] }} |
+@endif
 | **Toplam (KDV dahil)** | **{{ $doc['totals']['total'] }}** |
 | Ödenen | {{ $doc['totals']['paid'] }} |
 @if ($doc['totals']['has_balance'])

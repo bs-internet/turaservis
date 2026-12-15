@@ -55,6 +55,8 @@ final class ServiceDocument
         $member = $record->customer?->member;
         $phone = PhoneNumber::format($member?->phone);
         $showCharges = $kind !== self::INTAKE && $record->items->isNotEmpty();
+        $annotations = $showCharges ? ItemAnnotations::for($record) : [];
+        $deduction = $showCharges ? ItemAnnotations::deduction($record, $annotations) : null;
 
         // Müşteriye gösterilen özel alanlar (cihaz + servis kaydı) ilk bölüm.
         $custom = array_map(
@@ -123,17 +125,25 @@ final class ServiceDocument
                 'finding' => $record->diagnosis->finding,
                 'work' => $record->diagnosis->work,
             ],
+            // Ücretsiz kalem (modül notu, ör. "Garanti kapsamında") müşteriye 0 yazılır.
             'items' => $showCharges ? $record->items->map(fn (ServiceItem $item): array => [
                 'type' => $item->type->label(),
                 'description' => $item->description,
+                'note' => $annotations[$item->id]['label'] ?? null,
+                'free' => $annotations[$item->id]['free'] ?? false,
                 'quantity' => rtrim(rtrim((string) $item->quantity, '0'), '.'),
                 'tax_rate' => rtrim(rtrim((string) $item->tax_rate, '0'), '.'),
-                'line_total' => Money::format($item->line_total),
+                'line_total' => Money::format(($annotations[$item->id]['free'] ?? false) ? 0 : $item->line_total),
             ])->values()->all() : [],
             'totals' => $showCharges ? [
                 'subtotal' => Money::format($record->subtotal),
                 'tax_total' => Money::format($record->tax_total),
-                'total' => Money::format($record->total),
+                // Toplamdan düşülen (ücretsiz kalemler); "Toplam" ödenecek tutardır.
+                'deduction' => $deduction === null ? null : [
+                    'label' => $deduction['label'],
+                    'amount' => Money::format(-$deduction['amount']),
+                ],
+                'total' => Money::format($record->payable()),
                 'paid' => Money::format($record->paid_total),
                 'balance' => Money::format($record->balance()),
                 'has_balance' => $record->balance() > 0,
