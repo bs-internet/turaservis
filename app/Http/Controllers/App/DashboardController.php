@@ -23,7 +23,7 @@ class DashboardController extends Controller
         $account = $request->user()?->account;
 
         $open = $account === null ? collect() : $account->serviceRecords()
-            ->with(['status', 'equipment.brand:id,name', 'equipment.category:id,name'])
+            ->with(['status', 'cargoDelivery:id,service_record_id', 'equipment.brand:id,name', 'equipment.category:id,name'])
             ->open()
             ->latest('received_at')
             ->get();

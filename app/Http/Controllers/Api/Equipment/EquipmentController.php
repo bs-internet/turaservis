@@ -88,7 +88,7 @@ class EquipmentController extends ApiController
             ...EquipmentResource::make($equipment)->resolve($request),
             'custom_fields' => (object) CustomFields::values(CustomFieldRegistry::EQUIPMENT, $equipment->id),
             'custom_fields_display' => CustomFields::display(CustomFieldRegistry::EQUIPMENT, $equipment->id),
-            'service_records' => $this->collection(ServiceRecordResource::class, $equipment->serviceRecords()->with('status')->latest('received_at')->get(), $request),
+            'service_records' => $this->collection(ServiceRecordResource::class, $equipment->serviceRecords()->with(['status', 'cargoDelivery:id,service_record_id'])->latest('received_at')->get(), $request),
             'extensions' => app(ExtensionRegistry::class)->detailFor('equipment', $equipment, $request),
         ];
     }

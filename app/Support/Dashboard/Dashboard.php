@@ -86,7 +86,7 @@ final class Dashboard
         /** @var list<array<string, mixed>> $stats */
         $stats = hooks()->apply('panel.dashboard.stats', $stats, $request->user());
 
-        $relations = ['status', 'customer.member', 'equipment.brand:id,name', 'equipment.category:id,name'];
+        $relations = ['status', 'cargoDelivery:id,service_record_id', 'customer.member', 'equipment.brand:id,name', 'equipment.category:id,name'];
 
         return [
             'stats' => array_values($stats),
@@ -129,7 +129,7 @@ final class Dashboard
         return [
             'id' => $record->id,
             'number' => $record->number,
-            'status' => ['name' => $record->status?->name, 'color' => $record->status?->color],
+            'status' => ['name' => $record->statusLabel(), 'color' => $record->status?->color],
             'customer' => (string) ($record->customer?->title ?? $member?->name),
             'phone' => PhoneNumber::format($member?->phone),
             'equipment' => $record->equipment?->label(),

@@ -123,14 +123,14 @@ final class Reports
             ->when($state === 'open', fn (Builder $query) => $query->whereNull('delivered_at'));
 
         $records = $query()
-            ->with(['status', 'customer.member'])
+            ->with(['status', 'cargoDelivery:id,service_record_id', 'customer.member'])
             ->oldest('received_at')
             ->paginate(25)
             ->withQueryString()
             ->through(fn (ServiceRecord $record): array => [
                 'id' => $record->id,
                 'number' => $record->number,
-                'status' => ['name' => $record->status?->name, 'color' => $record->status?->color],
+                'status' => ['name' => $record->statusLabel(), 'color' => $record->status?->color],
                 'customer' => $this->customerName($record),
                 'phone' => PhoneNumber::format($record->customer?->member?->phone),
                 'received_at' => $record->received_at?->toIso8601String(),

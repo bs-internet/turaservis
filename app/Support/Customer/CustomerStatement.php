@@ -102,7 +102,7 @@ final class CustomerStatement
 
         /** @var Collection<int, ServiceRecord> $records */
         $records = ServiceRecord::query()
-            ->with(['status', 'equipment.brand:id,name', 'equipment.category:id,name'])
+            ->with(['status', 'cargoDelivery:id,service_record_id', 'equipment.brand:id,name', 'equipment.category:id,name'])
             ->whereIn('id', $recordIds)
             ->orderBy('received_at')
             ->get();
@@ -124,7 +124,7 @@ final class CustomerStatement
                 'date' => $record->received_at?->format('d.m.Y'),
                 'equipment' => $record->equipment?->label(),
                 'serial_no' => $record->equipment?->serial_no,
-                'status' => $record->status?->name,
+                'status' => $record->statusLabel(),
                 'cancelled' => $record->cancelled_at !== null,
                 'total' => Money::format($record->payable()),
                 'paid' => Money::format($record->paid_total),

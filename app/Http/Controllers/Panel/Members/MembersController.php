@@ -101,7 +101,7 @@ class MembersController extends Controller
                 $account->equipment()->with(['category.parent:id,name', 'brand:id,name'])->withCount('serviceRecords')->latest()->get(),
             ),
             'serviceRecords' => ServiceRecordResource::collection($account === null ? collect() :
-                $account->serviceRecords()->with(['status', 'equipment.brand:id,name', 'equipment.category:id,name'])->latest('received_at')->limit(50)->get(),
+                $account->serviceRecords()->with(['status', 'cargoDelivery:id,service_record_id', 'equipment.brand:id,name', 'equipment.category:id,name'])->latest('received_at')->limit(50)->get(),
             ),
             'activities' => ActivityResource::collection($service->activities($user)),
             'customFields' => $account === null ? [] : CustomFields::display(CustomFieldRegistry::CUSTOMER, $account->id),

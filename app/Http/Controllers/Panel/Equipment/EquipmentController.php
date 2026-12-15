@@ -88,7 +88,7 @@ class EquipmentController extends Controller
             'equipment' => EquipmentResource::make($equipment),
             'customFields' => CustomFields::display(CustomFieldRegistry::EQUIPMENT, $equipment->id),
             'serviceRecords' => ServiceRecordResource::collection(
-                $equipment->serviceRecords()->with('status')->latest('received_at')->get(),
+                $equipment->serviceRecords()->with(['status', 'cargoDelivery:id,service_record_id'])->latest('received_at')->get(),
             ),
             // Modüllerin cihaz kartı bölümlerine verdiği veri.
             'extensions' => $extensions->detailFor('equipment', $equipment, $request),

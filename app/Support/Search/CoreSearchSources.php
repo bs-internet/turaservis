@@ -45,7 +45,7 @@ final class CoreSearchSources
     private function services(string $term, int $limit): array
     {
         return $this->scoped('service', ServiceRecord::query())
-            ->with(['status', 'customer.member', 'equipment.brand:id,name', 'equipment.category:id,name'])
+            ->with(['status', 'cargoDelivery:id,service_record_id', 'customer.member', 'equipment.brand:id,name', 'equipment.category:id,name'])
             ->search($term)
             ->latest('received_at')
             ->limit($limit)
@@ -53,7 +53,7 @@ final class CoreSearchSources
             ->map(fn (ServiceRecord $record): array => [
                 'title' => $record->number.' · '.($record->customer?->title ?? $record->customer?->member?->name ?? ''),
                 'subtitle' => collect([$record->equipment?->label(), $record->equipment?->serial_no])->filter()->join(' · '),
-                'badge' => $record->status?->name,
+                'badge' => $record->statusLabel(),
                 'url' => route('panel.service.show', $record),
             ])
             ->all();

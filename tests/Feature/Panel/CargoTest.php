@@ -31,7 +31,8 @@ beforeEach(function () {
 
 function cargoCustomer(): array
 {
-    $member = User::factory()->member()->create(['email' => 'musteri@example.com']);
+    $member = User::query()->where('email', 'musteri@example.com')->first()
+        ?? User::factory()->member()->create(['email' => 'musteri@example.com']);
 
     /** @var Account $account */
     $account = app(AccountProvisioner::class)->ensureForUser($member);
@@ -167,6 +168,31 @@ test('hand delivery keeps working without cargo fields', function () {
     expect($record->refresh()->delivery->method)->toBe('hand')
         ->and($record->delivery->carrier_id)->toBeNull()
         ->and(ServiceDocument::make($record, ServiceDocument::DELIVERY)['delivery']['cargo'])->toBeNull();
+});
+
+test('a record delivered by cargo shows "Kargolandı" but stays under the delivered tab', function () {
+    $shipped = cargoReadyRecord($this->admin);
+    $this->post(route('panel.service.deliver', $shipped), [
+        'method' => 'cargo',
+        'carrier_id' => $this->carrier->id,
+        'tracking_number' => 'TR9',
+    ])->assertSessionHasNoErrors();
+
+    $handed = cargoReadyRecord($this->admin);
+    $this->post(route('panel.service.deliver', $handed), ['recipient_name' => 'Ayşe'])->assertSessionHasNoErrors();
+    $this->get(route('panel.service.index', ['status' => 'delivered']))
+        ->assertInertia(function (Assert $page) use ($shipped, $handed) {
+            $rows = collect($page->toArray()['props']['records']['data'])->keyBy('id');
+
+            expect($rows[$shipped->id]['status']['name'])->toBe(ServiceRecord::SHIPPED_LABEL)
+                ->and($rows[$shipped->id]['status']['code'])->toBe('delivered')
+                ->and($rows[$handed->id]['status']['name'])->toBe('Teslim edildi');
+        });
+
+    $this->get(route('panel.service.show', $shipped))
+        ->assertInertia(fn (Assert $page) => $page->where('record.data.status.name', ServiceRecord::SHIPPED_LABEL));
+
+    expect(ServiceDocument::make($shipped->refresh(), ServiceDocument::DELIVERY)['status']['name'])->toBe(ServiceRecord::SHIPPED_LABEL);
 });
 
 test('cargo delivery works over the api', function () {

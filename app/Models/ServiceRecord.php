@@ -199,10 +199,24 @@ class ServiceRecord extends Model
         return $this->hasMany(ServiceStatusChange::class)->orderBy('changed_at');
     }
 
+    /** Kargoyla teslim edilen kayıtta durum etiketi. */
+    public const SHIPPED_LABEL = 'Kargolandı';
+
     /** @return HasOne<Delivery, $this> */
     public function delivery(): HasOne
     {
         return $this->hasOne(Delivery::class);
+    }
+
+    /**
+     * Kargoyla yapılmış teslim (yoksa null). Listeler durum etiketi için bunu
+     * yükler; tam `delivery` yüklemek kaynağa teslim ayrıntısını da yazdırırdı.
+     *
+     * @return HasOne<Delivery, $this>
+     */
+    public function cargoDelivery(): HasOne
+    {
+        return $this->hasOne(Delivery::class)->where('method', Delivery::CARGO);
     }
 
     public function statusCode(): string
@@ -213,6 +227,27 @@ class ServiceRecord extends Model
     public function isClosed(): bool
     {
         return ServiceStatusCode::isClosed($this->statusCode());
+    }
+
+    /**
+     * Ekranda gösterilecek durum adı: kargoyla teslim edilen kayıt "Teslim
+     * edildi" yerine "Kargolandı" görünür (durum kodu yine `delivered`; sekme
+     * ve süzgeçler değişmez). `cargoDelivery` ya da `delivery` yüklenmemişse
+     * durumun kendi adı.
+     */
+    public function statusLabel(): ?string
+    {
+        if ($this->statusCode() !== ServiceStatusCode::Delivered->value) {
+            return $this->status?->name;
+        }
+
+        $byCargo = match (true) {
+            $this->relationLoaded('cargoDelivery') => $this->cargoDelivery !== null,
+            $this->relationLoaded('delivery') => $this->delivery?->byCargo() === true,
+            default => false,
+        };
+
+        return $byCargo ? self::SHIPPED_LABEL : $this->status?->name;
     }
 
     /** Müşterinin borcu (kuruş): dondurulmuş tutar yoksa kalem toplamı. */

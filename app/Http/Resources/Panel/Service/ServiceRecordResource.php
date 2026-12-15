@@ -27,7 +27,7 @@ class ServiceRecordResource extends JsonResource
             'number' => $this->number,
             'status' => $this->whenLoaded('status', fn () => [
                 'code' => $this->status->code,
-                'name' => $this->status->name,
+                'name' => $this->statusLabel(),
                 'color' => $this->status->color,
             ]),
             'is_closed' => $this->relationLoaded('status') ? $this->isClosed() : null,

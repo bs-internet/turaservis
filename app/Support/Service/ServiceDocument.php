@@ -82,7 +82,7 @@ final class ServiceDocument
             'number' => $record->number,
             'status' => [
                 'code' => $record->status?->code,
-                'name' => $record->status?->name,
+                'name' => $record->statusLabel(),
                 'color' => $record->status?->color,
             ],
             'received_at' => $record->received_at?->toIso8601String(),

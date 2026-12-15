@@ -25,7 +25,7 @@ class ServicesController extends Controller
         $filter = $request->string('filter')->toString() === 'all' ? 'all' : 'open';
 
         $records = $this->account($request)->serviceRecords()
-            ->with(['status', 'equipment.brand:id,name', 'equipment.category:id,name'])
+            ->with(['status', 'cargoDelivery:id,service_record_id', 'equipment.brand:id,name', 'equipment.category:id,name'])
             ->when($filter === 'open', fn ($query) => $query->open())
             ->latest('received_at')
             ->paginate(20)
@@ -58,7 +58,7 @@ class ServicesController extends Controller
             'id' => $record->id,
             'number' => $record->number,
             'status' => [
-                'name' => $record->status?->name,
+                'name' => $record->statusLabel(),
                 'color' => $record->status?->color,
             ],
             'equipment' => [

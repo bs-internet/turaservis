@@ -30,7 +30,7 @@ class EquipmentController extends Controller
                 'brand:id,name',
                 'category:id,name',
                 // Cihaz el değiştirmiş olabilir: önceki sahibin kayıtları gösterilmez.
-                'serviceRecords' => fn ($query) => $query->where('account_id', $account->id)->with('status')->latest('received_at'),
+                'serviceRecords' => fn ($query) => $query->where('account_id', $account->id)->with(['status', 'cargoDelivery:id,service_record_id'])->latest('received_at'),
             ])
             ->latest()
             ->get()
@@ -42,7 +42,7 @@ class EquipmentController extends Controller
                     ->map(fn (ServiceRecord $record): array => [
                         'id' => $record->id,
                         'number' => $record->number,
-                        'status' => ['name' => $record->status?->name, 'color' => $record->status?->color],
+                        'status' => ['name' => $record->statusLabel(), 'color' => $record->status?->color],
                         'received_at' => $record->received_at?->toIso8601String(),
                     ])
                     ->values(),
@@ -77,7 +77,7 @@ class EquipmentController extends Controller
             // Cihaz el değiştirmiş olabilir: önceki sahibin kayıtları gösterilmez.
             'services' => $equipment->serviceRecords()
                 ->where('account_id', $account->id)
-                ->with(['status', 'equipment.brand:id,name', 'equipment.category:id,name'])
+                ->with(['status', 'cargoDelivery:id,service_record_id', 'equipment.brand:id,name', 'equipment.category:id,name'])
                 ->latest('received_at')
                 ->get()
                 ->map(fn (ServiceRecord $record): array => ServicesController::listItem($record))

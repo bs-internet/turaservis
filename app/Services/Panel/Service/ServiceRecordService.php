@@ -64,7 +64,7 @@ class ServiceRecordService
         return ServiceRecord::query()
             // Modül daraltmaları ve filtreleri (ExtensionRegistry::applyList).
             ->when($extend !== null, fn ($query) => $extend($query))
-            ->with(['customer:id,title,type', 'customer.member:id,account_id,name,phone,email', 'equipment.brand:id,name', 'equipment.category:id,name', 'status'])
+            ->with(['customer:id,title,type', 'customer.member:id,account_id,name,phone,email', 'equipment.brand:id,name', 'equipment.category:id,name', 'status', 'cargoDelivery:id,service_record_id'])
             ->search($filters['q'] ?? null)
             // "active" = serviste olanların hepsi (kapanmamış); diğerleri durum kodu.
             ->when($status === 'active', fn ($query) => $query->open())

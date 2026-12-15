@@ -37,7 +37,7 @@ class PaymentsController extends Controller
 
         // Borcu olan servisler: iptal edilmemiş ve kalanı sıfırdan büyük.
         $owed = $account->serviceRecords()
-            ->with(['status', 'equipment.brand:id,name', 'equipment.category:id,name'])
+            ->with(['status', 'cargoDelivery:id,service_record_id', 'equipment.brand:id,name', 'equipment.category:id,name'])
             ->whereNull('cancelled_at')
             ->whereRaw('coalesce(payable_amount, total) - paid_total > 0')
             ->latest('received_at')

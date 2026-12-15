@@ -163,7 +163,7 @@ class CustomersController extends ApiController
             'equipment' => $account === null ? [] : $this->collection(EquipmentResource::class,
                 $account->equipment()->with(['category.parent:id,name', 'brand:id,name'])->withCount('serviceRecords')->latest()->get(), $request),
             'service_records' => $account === null ? [] : $this->collection(ServiceRecordResource::class,
-                $account->serviceRecords()->with(['status', 'equipment.brand:id,name', 'equipment.category:id,name'])->latest('received_at')->limit(50)->get(), $request),
+                $account->serviceRecords()->with(['status', 'cargoDelivery:id,service_record_id', 'equipment.brand:id,name', 'equipment.category:id,name'])->latest('received_at')->limit(50)->get(), $request),
             'custom_fields' => (object) ($account === null ? [] : CustomFields::values(CustomFieldRegistry::CUSTOMER, $account->id)),
             'custom_fields_display' => $account === null ? [] : CustomFields::display(CustomFieldRegistry::CUSTOMER, $account->id),
             'activities' => $this->collection(ActivityResource::class, $this->service->activities($user), $request),
